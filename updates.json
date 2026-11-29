@@ -1,16 +1,16 @@
 {
-  "version": "2.9.48",
+  "version": "2.9.49",
   "publishedAt": "29/11/2026",
   "improvementCount": 1,
-  "title": "Cor da barra do Android",
-  "summary": "O app de teste passa a sugerir cores neutras ao Android desde a abertura.",
+  "title": "Novo rodapé no celular",
+  "summary": "A navegação ocupa toda a largura da tela, com o botão + elevado no centro.",
   "highlights": [
     {
-      "title": "Barra de navegação",
-      "text": "A cor sugerida ao navegador acompanha os temas claro e escuro."
+      "title": "Navegação móvel",
+      "text": "Um ponto identifica a seção ativa nos temas claro e escuro."
     }
   ],
   "details": [
-    "O Android e o navegador controlam a transparência da área dos botões do sistema."
+    "Toque no + para abrir Novo lançamento a partir de qualquer módulo."
   ]
 }

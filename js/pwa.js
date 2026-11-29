@@ -1,4 +1,4 @@
-import { APP_VERSION } from './version.js?v=2.9.48';
+import { APP_VERSION } from './version.js?v=2.9.49';
 
 let deferredInstallPrompt=null;
 let registrationRef=null;
