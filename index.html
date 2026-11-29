@@ -4,12 +4,15 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<meta content="#ff7a00" name="theme-color"/>
+<meta content="#0b0c0d" name="theme-color"/>
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Family Finance" name="apple-mobile-web-app-title"/>
 <script>
+if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+  document.querySelector('meta[name="theme-color"]').content = '#f4f1ec';
+}
 // Manifest IDs resolve against the origin: keep staging separate from the official legacy ID.
 (()=>{const isTest=location.pathname==='/testefamilyfinance'||location.pathname.startsWith('/testefamilyfinance/');const manifest=document.createElement('link');manifest.rel='manifest';manifest.href=isTest?'manifest-test.json':'manifest.json';document.head.appendChild(manifest);})();
 </script>
@@ -762,7 +765,7 @@
 </div>
 </dialog>
 <dialog class="modal" id="reserve-dialog"><div class="modal-card reserve-dialog-card"><div class="modal-head"><div><span class="eyebrow">RESERVAS E INVESTIMENTOS</span><h3>Saldo guardado</h3></div><button class="modal-close" type="button" data-close-dialog="reserve-dialog" aria-label="Fechar">×</button></div><div id="reserve-detail-body"></div></div></dialog>
-<script defer src="js/context-help.js?v=2.9.47"></script><script src="js/app.js?v=2.9.47" type="module"></script>
+<script defer src="js/context-help.js?v=2.9.47"></script><script src="js/app.js?v=2.9.48" type="module"></script>
 <dialog class="modal" id="goal-history-dialog"><div class="modal-card"><div class="modal-head"><div><span class="eyebrow">META</span><h3 id="goal-history-title">Histórico</h3></div><button type="button" class="modal-close" data-close-dialog="goal-history-dialog" aria-label="Fechar">×</button></div><div id="goal-history-content"></div></div></dialog>
 <dialog id="total-detail-dialog" aria-labelledby="total-detail-title"><header class="total-detail-head"><div class="total-detail-heading"><span class="total-detail-main-icon" id="total-detail-icon" aria-hidden="true"></span><div><h2 id="total-detail-title" tabindex="-1">Composição do total</h2><p id="total-detail-subtitle"></p></div><button id="total-detail-close" type="button" aria-label="Fechar consulta">×</button></div><strong id="total-detail-value"></strong><p id="total-detail-note" role="status" hidden></p></header><div id="total-detail-rows"></div><footer class="total-detail-footer"><nav id="total-detail-nav" aria-label="Páginas da composição" hidden><button id="total-detail-previous" type="button">‹ Anterior</button><span id="total-detail-page" tabindex="-1" aria-live="polite" aria-atomic="true"></span><button id="total-detail-next" type="button">Próxima ›</button></nav><div class="total-detail-sum"><span>Total da composição</span><strong id="total-detail-sum"></strong></div></footer></dialog>
 </body>

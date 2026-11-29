@@ -8,7 +8,7 @@
   "scope": "/testefamilyfinance/",
   "display": "standalone",
   "background_color": "#0b0c0d",
-  "theme_color": "#ff7a00",
+  "theme_color": "#0b0c0d",
   "orientation": "any",
   "categories": [
     "finance",

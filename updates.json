@@ -1,16 +1,16 @@
 {
-  "version": "2.9.47",
+  "version": "2.9.48",
   "publishedAt": "29/11/2026",
-  "improvementCount": 3,
-  "title": "Um novo Início",
-  "summary": "Saldo em destaque, gráficos de Análises e atalhos reorganizados no celular e no computador.",
+  "improvementCount": 1,
+  "title": "Cor da barra do Android",
+  "summary": "O app de teste passa a sugerir cores neutras ao Android desde a abertura.",
   "highlights": [
-    {"title": "Dois temas", "text": "O fundo escuro recebe curvas discretas. No claro, os cards brancos se destacam sobre o cinza com um traço laranja."},
-    {"title": "Resumo financeiro", "text": "Alterne entre Evolução e Categorias para consultar receitas e gastos por competência."},
-    {"title": "Navegação", "text": "Use o botão + para lançar no celular. Relatórios e Metas ficam em Mais. No computador, use o menu lateral."}
+    {
+      "title": "Barra de navegação",
+      "text": "A cor sugerida ao navegador acompanha os temas claro e escuro."
+    }
   ],
   "details": [
-    "Planejamento mostra os valores pendentes a receber e a pagar. Toque em um valor para consultar os itens.",
-    "O histórico de movimentações fica em Lançamentos. A edição do saldo continua no lápis ao lado de Saldo atual."
+    "O Android e o navegador controlam a transparência da área dos botões do sistema."
   ]
 }
