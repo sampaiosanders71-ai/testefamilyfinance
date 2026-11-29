@@ -83,3 +83,42 @@
 }
 
 @media(max-width:1270px){#module-home .quick-actions>.action-card:last-child{grid-column:1/-1}}
+
+/* Anchor the two corner motifs independently as the dashboard changes width. */
+.workspace:has(#module-home:not(.hidden)) {
+  --home-canvas: #0c0d0e;
+  --home-curve-inner: #191513;
+  --home-curve-middle: #2b1e16;
+  --home-curve-edge: #402718;
+  --home-curve-trim: #402718;
+  --home-corner-width: clamp(220px, 40vw, 620px);
+  --home-corner-height: clamp(190px, 29vw, 370px);
+  background-color: var(--home-canvas);
+  background-image:
+    radial-gradient(ellipse at 110% -35%, var(--home-curve-edge) 0 51%, var(--home-curve-trim) 51.2% 51.8%, transparent 52.1%),
+    radial-gradient(ellipse at 105% -50%, var(--home-curve-middle) 0 62%, transparent 62.3%),
+    radial-gradient(ellipse at 124% -30%, var(--home-curve-inner) 0 66%, transparent 66.3%),
+    radial-gradient(ellipse at -20% 130%, var(--home-curve-edge) 0 41%, var(--home-curve-trim) 41.2% 41.8%, transparent 42.1%),
+    radial-gradient(ellipse at -12% 145%, var(--home-curve-inner) 0 59%, transparent 59.3%);
+  background-size: var(--home-corner-width) var(--home-corner-height);
+  background-position: top right, top right, top right, bottom left, bottom left;
+  background-repeat: no-repeat;
+}
+
+[data-theme="light"] .workspace:has(#module-home:not(.hidden)) {
+  --home-canvas: #f5f6f7;
+  --home-curve-inner: #f1f2f3;
+  --home-curve-middle: #edeff0;
+  --home-curve-edge: #e9ebec;
+  --home-curve-trim: #ffc18a;
+  --surface: #fff;
+  --line: #d9dde0;
+}
+
+[data-theme="light"] #module-home :is(.home-kpi, .action-card, .panel-card) {
+  background: #fff;
+}
+
+.workspace:has(#module-home:not(.hidden)) > .topbar {
+  background-color: color-mix(in srgb, var(--home-canvas) 83%, transparent);
+}

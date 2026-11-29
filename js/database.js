@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js?v=2.9.46';
+import { supabase } from './supabase.js?v=2.9.47';
 
 let currentUserCache = null;
 

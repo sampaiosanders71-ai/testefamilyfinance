@@ -1,5 +1,5 @@
-import { formatBRL,escapeHTML,toast } from './ui.js?v=2.9.46';
-import { composition } from './total-composition.js?v=2.9.46';
+import { formatBRL,escapeHTML,toast } from './ui.js?v=2.9.47';
+import { composition } from './total-composition.js?v=2.9.47';
 
 export function initTotalDetails({onNavigate=()=>{},onDenied=()=>{},getAppearance=()=>({})}={}){
  const providers=new Map(),dialog=document.getElementById('total-detail-dialog');

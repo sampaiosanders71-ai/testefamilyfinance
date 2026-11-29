@@ -1,0 +1,78 @@
+.home-new-entry {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  margin:0 0 16px; padding:12px; border:0; border-radius:12px;
+  background:var(--orange); color:#20170f; font-weight:750; cursor:pointer;
+}
+#module-home .home-balance { text-align:center; margin:0 auto 22px; }
+#module-home .home-balance .balance-top { display:flex; align-items:center; justify-content:center; gap:4px; color:var(--muted); }
+#module-home .home-balance .icon-soft { display:grid; place-items:center; height:44px; width:40px; background:transparent; color:var(--text); border:0; }
+#module-home .home-balance .icon-soft:focus-visible { outline-color:var(--orange); }
+#module-home .home-balance .money-xl { display:block; margin:0; color:var(--text); font-size:clamp(2.6rem,5vw,4.3rem); line-height:1.06; }
+#module-home .dashboard-grid { grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:14px; }
+#module-home .dashboard-side { grid-template-columns:minmax(0,1fr); }
+#module-home .home-kpi, #module-home .panel-card { background:var(--surface); box-shadow:none; }
+#module-home .home-kpis { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#module-home .home-kpi-icon { flex-basis:30px; height:36px; background:transparent; }
+#module-home .home-kpi-icon .ui-icon { width:23px; height:23px; }
+#module-home .home-chart-switch { display:flex; margin:10px 0; padding:3px; background:var(--surface2); border-radius:9px; }
+.home-chart-switch button { flex:1; min-height:40px; padding:6px; border:0; border-radius:6px; background:transparent; color:var(--muted); font-weight:650; cursor:pointer; }
+.home-chart-switch button[aria-pressed=true] { background:var(--surface); box-shadow:inset 0 -2px var(--orange); color:var(--text); }
+.home-chart-body { min-width:0; height:225px; display:grid; align-content:center; }
+.home-chart-body .analytics-svg-wrap { min-width:0; }
+#module-home .analytics-line-chart { width:100%; height:185px; min-height:0; min-width:0; }
+#module-home .chart-axis { font-size:13px; fill:var(--muted); }
+#module-home .chart-grid { stroke:var(--line); }
+#module-home .chart-line { fill:none; stroke-width:2.5; }
+#module-home .series-0 { --series:var(--green); }
+#module-home .series-1 { --series:var(--red); }
+#module-home :is(.chart-point,.chart-line) { stroke:var(--series); }
+#module-home .chart-point { fill:var(--surface); }
+#module-home .series-dot { background:var(--series); }
+#module-home .chart-area-start { stop-color:var(--series); stop-opacity:.17; }
+#module-home .chart-area-end { stop-color:var(--series); stop-opacity:0; }
+.home-chart-caption { margin:4px 0 0; color:var(--muted); font-size:.76rem; }
+#module-home .analytics-category-split { display:grid; align-items:center; grid-template-columns:minmax(85px,.8fr) minmax(140px,1.2fr); gap:10px; }
+#module-home .analytics-donut { width:100%; max-width:180px; margin:auto; height:auto; }
+#module-home .analytics-donut svg { display:block; width:100%; height:auto; }
+#module-home .analytics-category-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-items:center; padding:6px 0; }
+#module-home .analytics-category-main { display:flex; align-items:center; min-width:0; gap:5px; }
+#module-home .analytics-category-main strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.77rem; }
+#module-home .analytics-category-icon { width:16px; height:18px; flex:none; background:none; }
+#module-home .analytics-category-icon svg { width:16px; height:16px; }
+#module-home .analytics-category-values { display:grid; text-align:right; font-size:.76rem; }
+#module-home .analytics-category-values span { color:var(--muted); }
+#module-home .planning-home-summary { display:block; }
+.home-plan-totals { display:grid; grid-template-columns:1fr 1fr; margin-top:12px; }
+.home-plan-totals > div { display:grid; justify-items:start; gap:3px; }
+.home-plan-totals > div+div { padding-left:14px; border-left:1px solid var(--line); }
+.home-plan-totals span { font-size:.8rem; color:var(--muted); }
+#home-planning-income.has-amount { color:var(--green); }
+#home-planning-pending.has-amount { color:var(--red); }
+#mobile-nav .home-mobile-new { align-self:center; justify-self:center; display:grid; place-items:center; padding:0; height:44px; width:44px; border-radius:50%; background:var(--orange); color:#20170f; }
+@media (min-width:761px) and (max-width:1070px) {
+  #module-home .home-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #module-home .dashboard-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:760px) {
+  #module-home .home-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #module-home .dashboard-grid { grid-template-columns:minmax(0,1fr); }
+  #module-home .home-balance { margin:0 auto 16px; }
+  #module-home .home-kpi:is(.allocation,.card-expense), #module-home .home-kpi:nth-child(n+3) {
+    grid-column:1/-1; display:flex; flex-direction:row; align-items:center; padding:6px 12px; gap:8px;
+  }
+  #module-home .home-kpi:nth-child(n+3)>div { display:flex; flex:1; align-items:center; justify-content:space-between; gap:8px; }
+  #module-home .home-kpi:nth-child(n+3) .home-kpi-label { margin:0; }
+  #module-home .home-kpi:nth-child(n+3) strong { grid-column:auto; }
+  #module-home .home-analysis .section-title, #module-home .planning-home-summary .section-title { flex-direction:row; align-items:center; }
+  #module-home .home-chart-switch button { min-height:44px; }
+  #module-home .home-chart-body { height:210px; }
+}
+.home-chart-caption { line-height:1.4; min-height:2.8em; }
+#module-home .home-balance .money-xl { font-family:'Space Grotesk',Inter,system-ui,sans-serif; font-weight:700; }
+#module-home .home-analysis { border-color:var(--line); }
+#module-home .analytics-category-row { border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+#module-home .analytics-category-row:last-child { border-bottom:0; }
+#module-home .donut-value { font:700 17px 'Space Grotesk',Inter,system-ui,sans-serif; }
+#module-home .donut-caption { font:500 13px Inter,system-ui,sans-serif; }
+[data-theme="light"] .workspace:has(#module-home:not(.hidden)) { --surface2:#f1f3f4; --surface3:#e9ecee; --text:#24272a; --muted:#586068; }
+[data-theme="light"] body:has(#app-view:not(.hidden) #module-home:not(.hidden)) { background:#f5f6f7; }

@@ -1,4 +1,4 @@
-import { playAuthIntro, restartAuthIntro, setLoginButtonMotion, revealDashboard, snapshotDashboardMoney, captureDashboardMoneyState as captureDashboardMoneyStateMotion, prepareDashboardMoneyChange as prepareDashboardMoneyChangeMotion, playDashboardMoneyChange as playDashboardMoneyChangeMotion, settleDashboardMoneyChange as settleDashboardMoneyChangeMotion } from './motion-v15.js?v=2.9.46';
+import { playAuthIntro, restartAuthIntro, setLoginButtonMotion, revealDashboard, snapshotDashboardMoney, captureDashboardMoneyState as captureDashboardMoneyStateMotion, prepareDashboardMoneyChange as prepareDashboardMoneyChangeMotion, playDashboardMoneyChange as playDashboardMoneyChangeMotion, settleDashboardMoneyChange as settleDashboardMoneyChangeMotion } from './motion-v15.js?v=2.9.47';
 
 const MODULE_TITLES={home:'Início',transactions:'Lançamentos',cards:'Cartões',goals:'Metas',budget:'Orçamento',planning:'Planejamento',analytics:'Análises',family:'Família','family-profile':'Família',settings:'Configurações'};
 
@@ -28,7 +28,6 @@ export function showApp(user,profile){
   document.getElementById('user-name').textContent=name;
   document.getElementById('user-username').textContent=`@${username}`;
   document.getElementById('user-avatar').textContent=name.trim().charAt(0).toUpperCase()||'U';
-  document.getElementById('home-greeting').textContent=`Olá, ${name}.`;
   applyTheme(profile?.theme||'system');
   if(!enteringFromAuth){auth.classList.add('hidden');app.classList.remove('hidden');mobile?.classList.remove('hidden');return}
   app.classList.remove('hidden');
@@ -39,7 +38,7 @@ export function showApp(user,profile){
     onComplete:()=>{auth.classList.add('hidden');mobile?.classList.remove('hidden');setLoginButtonMotion(false,'login')}
   });
 }
-export function showModule(moduleName){settleDashboardMoneyChangeMotion();document.querySelectorAll('.module-view').forEach(el=>el.classList.add('hidden'));document.getElementById(`module-${moduleName}`)?.classList.remove('hidden');document.querySelectorAll('.nav-item[data-module]').forEach(el=>el.classList.toggle('active',el.dataset.module===(moduleName==='family-profile'?'family':moduleName)));document.querySelectorAll('.mobile-nav-item[data-module]').forEach(el=>el.classList.toggle('active',el.dataset.module===(moduleName==='family-profile'?'family':moduleName)));const more=document.getElementById('mobile-more-btn');if(more)more.classList.toggle('active',['budget','planning','analytics','family','family-profile','settings'].includes(moduleName));document.getElementById('page-title').textContent=MODULE_TITLES[moduleName]||'Family Finance';window.scrollTo({top:0,behavior:'auto'});document.dispatchEvent(new CustomEvent('ff:module-change',{detail:{module:moduleName}}))}
+export function showModule(moduleName){settleDashboardMoneyChangeMotion();document.querySelectorAll('.module-view').forEach(el=>el.classList.add('hidden'));document.getElementById(`module-${moduleName}`)?.classList.remove('hidden');document.querySelectorAll('.nav-item[data-module]').forEach(el=>el.classList.toggle('active',el.dataset.module===(moduleName==='family-profile'?'family':moduleName)));document.querySelectorAll('.mobile-nav-item[data-module]').forEach(el=>el.classList.toggle('active',el.dataset.module===(moduleName==='family-profile'?'family':moduleName)));const more=document.getElementById('mobile-more-btn');if(more)more.classList.toggle('active',['goals','budget','planning','analytics','family','family-profile','settings'].includes(moduleName));document.getElementById('page-title').textContent=MODULE_TITLES[moduleName]||'Family Finance';window.scrollTo({top:0,behavior:'auto'});document.dispatchEvent(new CustomEvent('ff:module-change',{detail:{module:moduleName}}))}
 export function setAuthError(message=''){const el=document.getElementById('auth-error');el.textContent=message;el.classList.toggle('hidden',!message)}
 export function setAuthBusy(busy,mode,phase='auth'){
   const register=mode==='register';

@@ -1,16 +1,16 @@
-import {goalAppearance} from './goal-appearance.js?v=2.9.46';
-import {goalIconSVG} from './goal-icons.js?v=2.9.46';
-import {categoryIconSVG,CATEGORY_COLOR_OPTIONS} from './categories.js?v=2.9.46';
-import {canonicalCategoryName} from './category-alias.js?v=2.9.46';
-import { initTotalDetails } from './total-details.js?v=2.9.46';
-import { composition,compositionRow,periodEntries,monthModel,transactionEntry,planningEntries,goalComposition,invoiceEntry } from './total-composition.js?v=2.9.46';
-import { calculateCashStats,localISO,monthISO } from './finance.js?v=2.9.46';
-import {cardDate,invoiceStatusLabel} from './card-domain.js?v=2.9.46';
-import { buildDashboardCashView,buildDashboardCardView } from './dashboard-cash.js?v=2.9.46';
-import { buildReservePosition } from './reserve-position.js?v=2.9.46';
-import { buildFinancialMonthLedger,classifyTransaction } from './financial-ledger.js?v=2.9.46';
-import { summarizePlanning } from './planning-v18.js?v=2.9.46';
-import { monthLabel,formatDate } from './ui.js?v=2.9.46';
+import {goalAppearance} from './goal-appearance.js?v=2.9.47';
+import {goalIconSVG} from './goal-icons.js?v=2.9.47';
+import {categoryIconSVG,CATEGORY_COLOR_OPTIONS} from './categories.js?v=2.9.47';
+import {canonicalCategoryName} from './category-alias.js?v=2.9.47';
+import { initTotalDetails } from './total-details.js?v=2.9.47';
+import { composition,compositionRow,periodEntries,monthModel,transactionEntry,planningEntries,goalComposition,invoiceEntry } from './total-composition.js?v=2.9.47';
+import { calculateCashStats,localISO,monthISO } from './finance.js?v=2.9.47';
+import {cardDate,invoiceStatusLabel} from './card-domain.js?v=2.9.47';
+import { buildDashboardCashView,buildDashboardCardView } from './dashboard-cash.js?v=2.9.47';
+import { buildReservePosition } from './reserve-position.js?v=2.9.47';
+import { buildFinancialMonthLedger,classifyTransaction } from './financial-ledger.js?v=2.9.47';
+import { summarizePlanning } from './planning-v18.js?v=2.9.47';
+import { monthLabel,formatDate } from './ui.js?v=2.9.47';
 
 export function initTotalWorkspace({getContext,onNavigate,verifyFamily}){
  const details=initTotalDetails({onNavigate,getAppearance:visualAppearance});
@@ -75,9 +75,11 @@ export function initTotalWorkspace({getContext,onNavigate,verifyFamily}){
   }
  }
  function wireHome(){
-  for(const [id,field]of [['stat-income','income'],['stat-expense','expense'],['stat-month-result','result'],['stat-projected','projected'],['stat-card-expense','cards']])attach('#'+id,'home:'+field,()=>home(field),({income:'Receitas realizadas',expense:'Despesas pagas',result:'Resultado de caixa',projected:'Saldo previsto',cards:'Faturas a pagar'})[field]);
+  for(const [id,field]of [['stat-income','income'],['stat-expense','expense'],['stat-card-expense','cards']])attach('#'+id,'home:'+field,()=>home(field),({income:'Receitas realizadas',expense:'Despesas pagas',result:'Resultado de caixa',projected:'Saldo previsto',cards:'Faturas a pagar'})[field]);
   attach('#stat-allocation','home:reserve',()=>home('reserve'),'Investido / reservado');
-  attach('#home-planning-pending','home:plans',()=>{const {state:s,dashboardDate:d}=getContext();return plan(s.planning,'pendingExpense','A pagar',d)});
+  for(const [id,field,title] of [['home-planning-income','pendingIncome','A receber'],['home-planning-pending','pendingExpense','A pagar']]){
+    attach('#'+id,'home:'+field,()=>{const {state:s,dashboardDate:d}=getContext();return plan(s.planning,field,title,d)},title);
+  }
  }
  function wirePlanning(){
   for(const [id,field,title]of [['planning-pending-income','pendingIncome','A receber'],['planning-pending-expense','pendingExpense','A pagar'],['planning-income','plannedIncome','Receitas planejadas'],['planning-expense','plannedExpense','Despesas planejadas'],['planning-result','plannedResult','Saldo planejado']]){

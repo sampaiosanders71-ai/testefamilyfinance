@@ -1,8 +1,8 @@
-import {adjustmentsAsInstallments} from './card-domain.js?v=2.9.46';
-import { listAllRows } from './pagination.js?v=2.9.46';
-import { supabase } from './supabase.js?v=2.9.46';
-import { getCurrentUser } from './database.js?v=2.9.46';
-import { monthISO } from './finance.js?v=2.9.46';
+import {adjustmentsAsInstallments} from './card-domain.js?v=2.9.47';
+import { listAllRows } from './pagination.js?v=2.9.47';
+import { supabase } from './supabase.js?v=2.9.47';
+import { getCurrentUser } from './database.js?v=2.9.47';
+import { monthISO } from './finance.js?v=2.9.47';
 
 export async function listFamilyData() {
   const user = await getCurrentUser();

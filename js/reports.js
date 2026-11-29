@@ -1,8 +1,8 @@
-import {cardAdjustmentLabel} from './card-domain.js?v=2.9.46';
-import { buildFinancialMonthLedger, classifyTransaction } from './financial-ledger.js?v=2.9.46';
-import { canonicalCategoryName, canonicalCategoryAmounts, canonicalCategoryLimits } from './category-alias.js?v=2.9.46';
-import { ownTransferReview, legacyReview, reviewedPeriodRows } from './financial-integrity.js?v=2.9.46';
-import { buildVisualPdf, PDF_PAGE } from './pdf.js?v=2.9.46';
+import {cardAdjustmentLabel} from './card-domain.js?v=2.9.47';
+import { buildFinancialMonthLedger, classifyTransaction } from './financial-ledger.js?v=2.9.47';
+import { canonicalCategoryName, canonicalCategoryAmounts, canonicalCategoryLimits } from './category-alias.js?v=2.9.47';
+import { ownTransferReview, legacyReview, reviewedPeriodRows } from './financial-integrity.js?v=2.9.47';
+import { buildVisualPdf, PDF_PAGE } from './pdf.js?v=2.9.47';
 
 const C = {
   ink:'#171717', muted:'#6f7379', subtle:'#9b9da1', panel:'#f5f2ed', line:'#dedbd5',
@@ -29,7 +29,7 @@ function pctChange(current, previous) { const a=Number(current||0), b=Number(pre
 function addCategory(target,category,cash=0,card=0){const name=String(category||'Outros').trim()||'Outros';if(!target[name])target[name]={category:name,cash:0,card:0,total:0};target[name].cash+=Number(cash||0);target[name].card+=Number(card||0);target[name].total=target[name].cash+target[name].card}
 function addCard(target,cardId,cardName,amount,status='open'){const name=String(cardName||'Cartão').trim()||'Cartão',id=String(cardId||''),key=id?`id:${id}`:`legacy:${name}`;if(!target[key])target[key]={cardId:id||null,name,total:0,status};target[key].total+=Number(amount||0);if(status!=='paid')target[key].status='open'}
 
-function buildMonthModel({transactions,installments,invoiceStatuses,budget,key,today,throughDay,monthLabel,categories=[]}){
+export function buildMonthModel({transactions,installments,invoiceStatuses,budget,key,today,throughDay,monthLabel,categories=[]}){
   const ledger=buildFinancialMonthLedger({transactions,installments,invoiceStatuses,monthKey:key,today,throughDay});
   const date=dateFromMonthKey(key);
   const limits=canonicalCategoryLimits(budget?.items||[],categories);

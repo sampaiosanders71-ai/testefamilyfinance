@@ -1,7 +1,5 @@
 const MONEY_IDS = [
   'stat-balance',
-  'stat-month-result',
-  'stat-projected',
   'stat-income',
   'stat-expense',
   'stat-card-expense',

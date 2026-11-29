@@ -1,5 +1,5 @@
-import {moneyValue,setMoney} from './money-input.js?v=2.9.46';
-import {closeDialog} from './ui.js?v=2.9.46';
+import {moneyValue,setMoney} from './money-input.js?v=2.9.47';
+import {closeDialog} from './ui.js?v=2.9.47';
 
 // Shared presentation, with the existing cash, card and planning persistence paths.
 // Drafts live only while switching a new entry between these two forms.

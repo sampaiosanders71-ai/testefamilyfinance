@@ -1,23 +1,16 @@
 {
-  "version": "2.9.46",
-  "publishedAt": "24/11/2026",
-  "improvementCount": 2,
-  "title": "Planejamentos com o novo padrão de formulário",
-  "summary": "Criar e editar planos agora segue a mesma organização visual dos novos lançamentos.",
+  "version": "2.9.47",
+  "publishedAt": "29/11/2026",
+  "improvementCount": 3,
+  "title": "Um novo Início",
+  "summary": "Saldo em destaque, gráficos de Análises e atalhos reorganizados no celular e no computador.",
   "highlights": [
-    {
-      "title": "Mesma interface de preenchimento",
-      "text": "A receber e A pagar no topo, campos compactos, data brasileira, centavos automáticos e ações acessíveis."
-    },
-    {
-      "title": "Adaptado ao planejamento",
-      "text": "Preserva a data prevista, categorias por tipo, natureza das saídas e observações, nos temas claro e escuro."
-    }
+    {"title": "Dois temas", "text": "O fundo escuro recebe curvas discretas. No claro, os cards brancos se destacam sobre o cinza com um traço laranja."},
+    {"title": "Resumo financeiro", "text": "Alterne entre Evolução e Categorias para consultar receitas e gastos por competência."},
+    {"title": "Navegação", "text": "Use o botão + para lançar no celular. Relatórios e Metas ficam em Mais. No computador, use o menu lateral."}
   ],
   "details": [
-    "No computador, Data prevista e Valor previsto ficam lado a lado; no celular, os campos seguem em uma coluna.",
-    "O cabeçalho foi simplificado e o formulário mantém o padrão de Cancelar, Salvar e fechar.",
-    "Criar ou editar uma previsão não movimenta o saldo. A efetivação do plano continua no fluxo existente.",
-    "Datas futuras, opções de categoria e natureza, histórico e restrições de edição continuam com as regras atuais."
+    "Planejamento mostra os valores pendentes a receber e a pagar. Toque em um valor para consultar os itens.",
+    "O histórico de movimentações fica em Lançamentos. A edição do saldo continua no lápis ao lado de Saldo atual."
   ]
 }
