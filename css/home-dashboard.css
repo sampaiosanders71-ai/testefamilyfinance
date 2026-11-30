@@ -75,3 +75,34 @@
 #module-home .donut-caption { font:500 13px Inter,system-ui,sans-serif; }
 [data-theme="light"] .workspace:has(#module-home:not(.hidden)) { --surface2:#f1f3f4; --surface3:#e9ecee; --text:#24272a; --muted:#586068; }
 [data-theme="light"] body:has(#app-view:not(.hidden) #module-home:not(.hidden)) { background:#f5f6f7; }
+
+#module-home .home-analysis { container-type:inline-size; }
+#module-home .home-analysis [hidden] { display:none !important; }
+#module-home .home-analysis .section-title {
+  display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px 14px;
+}
+.home-chart-controls, #home-trend-custom, #home-trend-custom label {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+}
+.home-chart-controls select, #module-home #quick-analytics, #home-trend-custom button {
+  width:auto; min-height:44px; border-radius:9px; padding:7px 10px; font:inherit; font-size:.82rem;
+}
+#module-home #quick-analytics {
+  color:var(--accent-text,var(--orange)); background:color-mix(in srgb,var(--orange) 8%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--orange) 55%,var(--line)); white-space:nowrap;
+}
+#home-trend-custom { margin-top:10px; color:var(--muted); font-size:.8rem; }
+#home-trend-custom input { width:5rem; min-height:44px; }
+#module-home .home-chart-body { height:clamp(220px,38cqw,300px); }
+#home-trend:not([hidden]) {
+  display:grid; align-content:stretch; grid-template-rows:auto minmax(0,1fr) auto; gap:4px;
+}
+#home-trend .analytics-chart-legend { grid-row:1; margin:0; }
+#home-trend .home-trend-plot { grid-row:2; width:100%; height:100%; min-height:0; display:block; touch-action:pan-y; cursor:crosshair; }
+#home-trend .home-trend-plot text { fill:var(--muted); font:11.5px Inter,system-ui,sans-serif; }
+#home-trend .home-trend-plot:focus-visible { outline:2px solid var(--orange); outline-offset:1px; }
+#home-trend output { grid-row:3; min-height:1.4em; color:var(--text); font-size:.76rem; line-height:1.4; }
+#home-trend .empty-state { grid-column:1; grid-row:1/-1; place-self:center; }
+@container (max-width:390px) {
+  #home-trend output { min-height:2.8em; }
+}

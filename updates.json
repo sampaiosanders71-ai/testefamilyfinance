@@ -1,16 +1,16 @@
 {
-  "version": "2.9.50",
+  "version": "2.9.51",
   "publishedAt": "30/11/2026",
   "improvementCount": 1,
-  "title": "Comparação de gastos por categoria",
-  "summary": "A aba Categorias em Análises volta a exibir a comparação entre períodos.",
+  "title": "Evolução no Dashboard",
+  "summary": "Consulte receitas e despesas por competência no período escolhido.",
   "highlights": [
     {
-      "title": "Gráfico de barras",
-      "text": "Corrigido o erro ao comparar gastos por categoria entre meses ou anos."
+      "title": "Período do gráfico",
+      "text": "Escolha 3 meses, 6 meses, 1 ano ou uma quantidade personalizada."
     }
   ],
   "details": [
-    "Quando os períodos estão vazios, o painel exibe a mensagem de ausência de dados."
+    "Toque ou clique em um mês do gráfico para consultar os valores exatos."
   ]
 }

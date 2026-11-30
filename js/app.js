@@ -1,3 +1,4 @@
+import {homeTrendMonths,initHomeTrend} from './home-trend.js?v=2.9.51';
 import {initEntryForms} from './entry-form.js?v=2.9.47';
 import {moneyValue,setMoney,initMoneyInputs} from './money-input.js?v=2.9.47';
 import {GOAL_DEFAULT_ICON,goalAppearance,normalizeGoalIcon,nextGoalColor} from './goal-appearance.js?v=2.9.47';
@@ -14,7 +15,7 @@ import { ensureProfile,foundationHealthCheck } from './database.js?v=2.9.47';
 import { listFamilyData,sendFamilyInvite,respondFamilyInvite,cancelFamilyInvite,updateFamilyPermissions,removeFamilyLink,loadFamilyOverview,subscribeFamilyOverview,getFamilyAccess,familyAccessSignature } from './family.js?v=2.9.47';
 import { getLegacyMigrationStatus,claimLegacyAccount } from './migration.js?v=2.9.47';
 import { updateProfileSettings } from './settings.js?v=2.9.47';
-import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.50';
+import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.51';
 import { localISO,listTransactions,createTransaction,updateTransaction,deleteTransaction,applyBalanceAdjustment,calculateCashStats,filterTransactions } from './finance.js?v=2.9.47';
 import { listCards,createCard,updateCard,deleteCard,createPurchase,updatePurchase,deletePurchase,getPurchase,listPurchases,listInstallments,listInvoiceStatuses,setInvoicePaid,listCardPayments,listCardAdjustments,listCardReconciliations } from './cards.js?v=2.9.47';
 import { listGoals,createGoal,updateGoal,deleteGoal } from './goals.js?v=2.9.47';
@@ -36,7 +37,7 @@ import { saveReserveReconciliation } from './reserve-reconciliation.js?v=2.9.47'
 import { analysisMonthKey,analysisMonthDate,shiftAnalysisMonth,yearMonthKeys,equivalentComparisonSpec,availableAnalysisYears,buildAnalysisPeriod,comparePeriodTotals,compareCategories,compareCards,aggregateBudgetComparison,strongestCategoryChanges,buildMonthlyInsights,buildYearInsights,groupCategoryRowsWithRemainder } from './analytics.js?v=2.9.47';
 import { buildDashboardOverview } from './dashboard-overview.js?v=2.9.47';
 import { buildDashboardCashView, buildDashboardCardView, paidInvoiceMonthsForPurchase } from './dashboard-cash.js?v=2.9.47';
-import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.50';
+import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.51';
 
 initMoneyInputs();
 let authMode='login', authBusy=false, appActionBusy=false, reportDownloadBusy=false, enterAppPromise=null, refreshBusy=false, bootstrapGeneration=0, notificationChannel=null, familyMonitorChannel=null;
@@ -178,41 +179,45 @@ async function refreshAll({throwOnError=false}={}){if(refreshBusy)return;refresh
 function renderAll(){renderHome();if(document.getElementById('goal-history-dialog')?.open)renderGoalHistory();if(document.getElementById('reserve-dialog')?.open)renderReserveDetails();renderTransactionPeriodOptions();renderTransactions();renderCards();renderGoals();renderBudget();renderPlanningHome();renderPlanning();renderFamily();renderSettings();renderCategoriesManager();renderNotifications();void totalDetails.refresh();if(!document.getElementById('module-analytics')?.classList.contains('hidden'))void renderAnalytics()}
 
 let homeChartTab='trend';
+let homeTrendPeriod=3;
+const trendHost=document.getElementById('home-trend');
+const chartCaption=document.getElementById('home-chart-caption');
+const displayHomeTrend=initHomeTrend(trendHost,chartCaption);
+const periodSelect=document.getElementById('home-trend-period');
+const periodForm=document.getElementById('home-trend-custom');
+const periodCount=document.getElementById('home-trend-count');
+
 function renderHomeChart(){
   const trend=homeChartTab==='trend';
-  const keys=trend?analysisMonthKeysAround(dashboardDate,6):[analysisMonthKey(dashboardDate)];
-  const today=new Date();
-  let months;
-  try {
-    months=keys.map(key=>buildMonthModel({transactions:state.transactions,installments:state.installments,invoiceStatuses:state.invoiceStatuses,categories:state.categories,key,today,monthLabel}));
-  } catch(error) {
-    console.error('Resumo financeiro:',error);
-    document.getElementById('home-chart-body').innerHTML=emptyState('Não foi possível calcular o resumo deste período.');
-    document.getElementById('home-chart-caption').textContent=monthLabel(dashboardDate);
-    return;
-  }
-  const latest=months[months.length-1];
   const body=document.getElementById('home-chart-body');
-  const caption=document.getElementById('home-chart-caption');
+  const caption=chartCaption;
+  trendHost.hidden=!trend;
+  body.hidden=trend;
+  periodSelect.hidden=!trend;
+  periodForm.hidden=!trend||periodSelect.value!=='custom';
   document.querySelectorAll('[data-home-chart]').forEach(button=>{
     button.setAttribute('aria-pressed',String(button.dataset.homeChart===homeChartTab));
   });
-  if(trend){
-    const first=months.findIndex(m=>m.income!==0 || m.totalExpense!==0);
-    const visible=first<0?[]:months.slice(first);
-    body.innerHTML=visible.length?analysisLineChart(visible,[
-      {label:'Receitas',value:m=>m.income},{label:'Despesas',value:m=>m.totalExpense}
-    ],{fillArea:true,compact:true}):emptyState('Nenhuma receita ou despesa neste período.');
-    const start=(visible[0]||months[0]).date;
-    const range=analysisMonthKey(start)===latest.key?latest.label:
-      start.toLocaleDateString('pt-BR',{month:'short',year:'numeric'})+' – '+latest.label;
-    caption.textContent=range+' · Despesas por competência';
-  }else{
+  const today=new Date();
+  try {
+    if(trend){
+      const keys=analysisMonthKeysAround(dashboardDate,homeTrendPeriod);
+      trendHost.querySelector('.empty-state').textContent='Nenhuma receita ou despesa neste período.';
+      displayHomeTrend(homeTrendMonths(state,keys,today));
+      return;
+    }
+    const key=analysisMonthKey(dashboardDate);
+    const latest=buildMonthModel({transactions:state.transactions,installments:state.installments,invoiceStatuses:state.invoiceStatuses,categories:state.categories,key,today,monthLabel});
     body.innerHTML=analysisDetailedDonut(analysisCategoryRows(latest),'Gastos por categoria',latest.label,{mode:'chart',home:true});
     caption.textContent=latest.label+' · Até '+formatDate(latest.cutoff);
     if(latest.categories.some(item=>item.total<0)){
       caption.textContent+=' · Distribuição dos gastos positivos. Total após créditos: '+formatBRL(latest.totalExpense);
     }
+  }catch(error){
+    console.error('Resumo financeiro:',error);
+    trendHost.hidden=true;body.hidden=false;
+    body.innerHTML=emptyState('Não foi possível calcular o resumo deste período.');
+    caption.textContent=monthLabel(dashboardDate);
   }
 }
 
@@ -1641,6 +1646,21 @@ document.querySelectorAll('form').forEach(form=>form.addEventListener('reset',()
     homeChartTab=button.dataset.homeChart;
     renderHomeChart();
   }));
+  periodSelect.addEventListener('change',()=>{
+    if(periodSelect.value==='custom'){
+      periodForm.hidden=false;
+      periodCount.focus();
+    }else{
+      homeTrendPeriod=Number(periodSelect.value);
+      renderHomeChart();
+    }
+  });
+  periodForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!periodForm.reportValidity())return;
+    homeTrendPeriod=periodCount.valueAsNumber;
+    renderHomeChart();
+  });
   document.getElementById('mobile-report').addEventListener('click',()=>{
     closeDialog('mobile-more-dialog');
     openReportBuilder(dashboardDate);

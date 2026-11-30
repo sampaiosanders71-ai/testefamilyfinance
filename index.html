@@ -47,7 +47,7 @@ if (window.matchMedia('(prefers-color-scheme: light)').matches) {
 <link rel="stylesheet" href="css/money-payment.css?v=2.9.47"/>
 <link rel="stylesheet" href="css/entry-form.css?v=2.9.47"/>
 <link rel="stylesheet" href="css/card-records.css?v=2.9.47"/>
-<link rel="stylesheet" href="css/home-dashboard.css?v=2.9.49"/>
+<link rel="stylesheet" href="css/home-dashboard.css?v=2.9.51"/>
 </head>
 <body>
 <svg aria-hidden="true" class="icon-sprite" focusable="false">
@@ -165,12 +165,19 @@ if (window.matchMedia('(prefers-color-scheme: light)').matches) {
 <div class="dashboard-grid">
 <div class="dashboard-main">
 <article class="panel-card home-analysis">
-<div class="section-title"><h3>Resumo financeiro</h3><button class="link-btn" id="quick-analytics">Ver análises</button></div>
+<div class="section-title"><h3>Resumo financeiro</h3><div class="home-chart-controls">
+<select id="home-trend-period" aria-label="Período da evolução"><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">1 ano</option><option value="custom">Personalizado</option></select>
+<button type="button" class="link-btn" id="quick-analytics">Ver análises <span aria-hidden="true">↗</span></button></div></div>
+<form id="home-trend-custom" hidden><label>Quantidade de meses <input id="home-trend-count" type="number" min="1" max="1200" step="1" inputmode="numeric" required value="5"></label><button type="submit" class="secondary-btn">Aplicar</button></form>
 <div class="home-chart-switch" role="group" aria-label="Gráfico do resumo financeiro">
 <button type="button" data-home-chart="trend" aria-pressed="true">Evolução</button>
 <button type="button" data-home-chart="categories" aria-pressed="false">Categorias</button>
 </div>
-<div class="home-chart-body" id="home-chart-body" aria-live="polite">Carregando resumo…</div>
+<div id="home-trend" class="home-chart-body">
+<div class="analytics-chart-legend" hidden><span><i class="series-dot series-0"></i>Receitas</span><span><i class="series-dot series-1"></i>Despesas</span></div>
+<svg hidden class="home-trend-plot" tabindex="0" role="slider" aria-label="Consultar valores por mês" aria-valuemin="1" aria-valuemax="3" aria-valuenow="3"></svg>
+<output></output><div class="empty-state">Carregando resumo…</div></div>
+<div class="home-chart-body" id="home-chart-body" aria-live="polite" hidden></div>
 <p class="home-chart-caption" id="home-chart-caption"></p></article>
 <article class="panel-card planning-home-summary"><div class="section-title"><h3>Planejamento</h3><button class="link-btn" data-go-module="planning">Ver</button></div>
 <div class="home-plan-totals"><div><span>A receber</span><strong id="home-planning-income"></strong></div><div><span>A pagar</span><strong id="home-planning-pending"></strong></div></div></article>
@@ -423,7 +430,7 @@ if (window.matchMedia('(prefers-color-scheme: light)').matches) {
 <p class="muted settings-help" id="pwa-install-status">Verificando compatibilidade de instalação…</p>
 <div class="settings-inline-note"><strong>Dica:</strong><span>Depois de instalado, o Family Finance pode ser aberto direto pela tela inicial ou pelo menu de aplicativos.</span></div>
 <div class="settings-update-grid">
-<div class="settings-update-version"><span>Versão instalada</span><strong id="install-current-version">2.9.50</strong></div>
+<div class="settings-update-version"><span>Versão instalada</span><strong id="install-current-version">2.9.51</strong></div>
 <div class="settings-update-version"><span>Versão disponível</span><strong id="install-available-version">Verificando…</strong></div>
 </div>
 <div class="settings-update-state"><span class="status-pill" id="install-update-status">Verificando atualizações…</span></div>
@@ -765,7 +772,7 @@ if (window.matchMedia('(prefers-color-scheme: light)').matches) {
 </div>
 </dialog>
 <dialog class="modal" id="reserve-dialog"><div class="modal-card reserve-dialog-card"><div class="modal-head"><div><span class="eyebrow">RESERVAS E INVESTIMENTOS</span><h3>Saldo guardado</h3></div><button class="modal-close" type="button" data-close-dialog="reserve-dialog" aria-label="Fechar">×</button></div><div id="reserve-detail-body"></div></div></dialog>
-<script defer src="js/context-help.js?v=2.9.47"></script><script src="js/app.js?v=2.9.50" type="module"></script>
+<script defer src="js/context-help.js?v=2.9.47"></script><script src="js/app.js?v=2.9.51" type="module"></script>
 <dialog class="modal" id="goal-history-dialog"><div class="modal-card"><div class="modal-head"><div><span class="eyebrow">META</span><h3 id="goal-history-title">Histórico</h3></div><button type="button" class="modal-close" data-close-dialog="goal-history-dialog" aria-label="Fechar">×</button></div><div id="goal-history-content"></div></div></dialog>
 <dialog id="total-detail-dialog" aria-labelledby="total-detail-title"><header class="total-detail-head"><div class="total-detail-heading"><span class="total-detail-main-icon" id="total-detail-icon" aria-hidden="true"></span><div><h2 id="total-detail-title" tabindex="-1">Composição do total</h2><p id="total-detail-subtitle"></p></div><button id="total-detail-close" type="button" aria-label="Fechar consulta">×</button></div><strong id="total-detail-value"></strong><p id="total-detail-note" role="status" hidden></p></header><div id="total-detail-rows"></div><footer class="total-detail-footer"><nav id="total-detail-nav" aria-label="Páginas da composição" hidden><button id="total-detail-previous" type="button">‹ Anterior</button><span id="total-detail-page" tabindex="-1" aria-live="polite" aria-atomic="true"></span><button id="total-detail-next" type="button">Próxima ›</button></nav><div class="total-detail-sum"><span>Total da composição</span><strong id="total-detail-sum"></strong></div></footer></dialog>
 </body>
