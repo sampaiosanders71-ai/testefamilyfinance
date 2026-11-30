@@ -14,7 +14,7 @@ import { ensureProfile,foundationHealthCheck } from './database.js?v=2.9.47';
 import { listFamilyData,sendFamilyInvite,respondFamilyInvite,cancelFamilyInvite,updateFamilyPermissions,removeFamilyLink,loadFamilyOverview,subscribeFamilyOverview,getFamilyAccess,familyAccessSignature } from './family.js?v=2.9.47';
 import { getLegacyMigrationStatus,claimLegacyAccount } from './migration.js?v=2.9.47';
 import { updateProfileSettings } from './settings.js?v=2.9.47';
-import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.49';
+import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.50';
 import { localISO,listTransactions,createTransaction,updateTransaction,deleteTransaction,applyBalanceAdjustment,calculateCashStats,filterTransactions } from './finance.js?v=2.9.47';
 import { listCards,createCard,updateCard,deleteCard,createPurchase,updatePurchase,deletePurchase,getPurchase,listPurchases,listInstallments,listInvoiceStatuses,setInvoicePaid,listCardPayments,listCardAdjustments,listCardReconciliations } from './cards.js?v=2.9.47';
 import { listGoals,createGoal,updateGoal,deleteGoal } from './goals.js?v=2.9.47';
@@ -36,7 +36,7 @@ import { saveReserveReconciliation } from './reserve-reconciliation.js?v=2.9.47'
 import { analysisMonthKey,analysisMonthDate,shiftAnalysisMonth,yearMonthKeys,equivalentComparisonSpec,availableAnalysisYears,buildAnalysisPeriod,comparePeriodTotals,compareCategories,compareCards,aggregateBudgetComparison,strongestCategoryChanges,buildMonthlyInsights,buildYearInsights,groupCategoryRowsWithRemainder } from './analytics.js?v=2.9.47';
 import { buildDashboardOverview } from './dashboard-overview.js?v=2.9.47';
 import { buildDashboardCashView, buildDashboardCardView, paidInvoiceMonthsForPurchase } from './dashboard-cash.js?v=2.9.47';
-import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.49';
+import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.50';
 
 initMoneyInputs();
 let authMode='login', authBusy=false, appActionBusy=false, reportDownloadBusy=false, enterAppPromise=null, refreshBusy=false, bootstrapGeneration=0, notificationChannel=null, familyMonitorChannel=null;
@@ -917,7 +917,7 @@ function analysisGroupedBarChart(rows,labelA,labelB){
   const width=860,height=360,left=62,right=18,top=34,bottom=74,plotW=width-left-right,plotH=height-top-bottom;
   const max=Math.max(1,...rows.flatMap(row=>[Number(row.a||0),Number(row.b||0)]));
   const groups=rows.length; const groupW=plotW/groups; const barW=Math.min(34,Math.max(14,groupW*0.22)); const pairGap=Math.max(8,groupW*0.08); const innerOffset=(groupW-(barW*2+pairGap))/2;
-  const y=value=>top+plotH-(Math.max(min,Number(value||0))-min)/(max-min)*plotH;
+  const y=value=>top+plotH-(Math.max(0,Number(value||0))/max)*plotH;
   const ticks=5;
   const grid=Array.from({length:ticks+1},(_,i)=>{const val=max*(1-i/ticks); const gy=top+(plotH/ticks)*i; return `<line x1="${left}" y1="${gy}" x2="${width-right}" y2="${gy}" class="chart-grid"/><text x="${left-10}" y="${gy+4}" text-anchor="end" class="chart-axis">${escapeHTML(formatBRL(val))}</text>`;}).join('');
   const groupsSvg=rows.map((row,i)=>{const gx=left+i*groupW; const xA=gx+innerOffset; const xB=xA+barW+pairGap; const hA=Math.max(0,top+plotH-y(row.a||0)); const hB=Math.max(0,top+plotH-y(row.b||0)); const baseY=top+plotH; const label=String(row.label||row.category||'').length>12?`${String(row.label||row.category||'').slice(0,12)}…`:String(row.label||row.category||''); return `<g><rect x="${xA}" y="${y(row.a||0)}" width="${barW}" height="${hA}" rx="8" fill="var(--orange)"/><rect x="${xB}" y="${y(row.b||0)}" width="${barW}" height="${hB}" rx="8" fill="#4c9dff"/><text x="${xA+barW/2}" y="${Math.max(16,y(row.a||0)-8)}" text-anchor="middle" class="chart-value chart-value-a">${escapeHTML(analysisShortMoney(row.a||0))}</text><text x="${xB+barW/2}" y="${Math.max(16,y(row.b||0)-8)}" text-anchor="middle" class="chart-value chart-value-b">${escapeHTML(analysisShortMoney(row.b||0))}</text><text x="${gx+groupW/2}" y="${height-26}" text-anchor="middle" class="chart-axis chart-month">${escapeHTML(label)}</text></g>`;}).join('');

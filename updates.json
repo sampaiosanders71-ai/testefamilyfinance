@@ -1,16 +1,16 @@
 {
-  "version": "2.9.49",
-  "publishedAt": "29/11/2026",
+  "version": "2.9.50",
+  "publishedAt": "30/11/2026",
   "improvementCount": 1,
-  "title": "Novo rodapé no celular",
-  "summary": "A navegação ocupa toda a largura da tela, com o botão + elevado no centro.",
+  "title": "Comparação de gastos por categoria",
+  "summary": "A aba Categorias em Análises volta a exibir a comparação entre períodos.",
   "highlights": [
     {
-      "title": "Navegação móvel",
-      "text": "Um ponto identifica a seção ativa nos temas claro e escuro."
+      "title": "Gráfico de barras",
+      "text": "Corrigido o erro ao comparar gastos por categoria entre meses ou anos."
     }
   ],
   "details": [
-    "Toque no + para abrir Novo lançamento a partir de qualquer módulo."
+    "Quando os períodos estão vazios, o painel exibe a mensagem de ausência de dados."
   ]
 }
