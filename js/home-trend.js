@@ -1,4 +1,5 @@
-import {buildFinancialMonthLedger} from './financial-ledger.js?v=2.9.47';
+import {buildDashboardCashView} from './dashboard-cash.js?v=2.9.47';
+import {calculateCashLedgerStats,localISODate} from './financial-ledger.js?v=2.9.47';
 
 const shortMonth=new Intl.DateTimeFormat('pt-BR',{month:'short'});
 const axisMoney=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0,minimumFractionDigits:0});
@@ -11,27 +12,28 @@ function rangeLabel(first,last){
   return abbrev(first)+(first.getFullYear()===last.getFullYear()?'':'/'+first.getFullYear())+'–'+end;
 }
 
-// Bucket by the same date fields used by the ledger to avoid scanning all records for each month.
-export function homeTrendMonths(state,keys,today){
+// Use the same monthly cash totals as the dashboard cards, including partial payments and reversals.
+export function homeTrendMonths(transactions,keys,today){
   const buckets=new Map();
+  const cutoff=localISODate(today);
   let earliest='';
-  function collect(row,date,field){
-    const key=String(date||'').slice(0,7)+'-01';
-    if(!/^\d{4}-\d{2}-01$/.test(key))return;
+  for(const row of transactions){
+    const day=String(row.occurred_on||'');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>cutoff)continue;
+    const key=day.slice(0,7)+'-01';
     if(!earliest||key<earliest)earliest=key;
-    if(key<keys[0]||key>keys[keys.length-1])return;
-    if(!buckets.has(key))buckets.set(key,{transactions:[],installments:[]});
-    buckets.get(key)[field].push(row);
-  }
-  for(const row of state.transactions)collect(row,row.occurred_on,'transactions');
-  for(const row of state.installments){
-    const purchase=row.ff2_card_purchases;
-    if(!purchase?.cancelled_at && purchase?.record_kind!=='invoice_opening')collect(row,row.invoice_month,'installments');
+    if(key<keys[0]||key>keys[keys.length-1])continue;
+    if(!buckets.has(key))buckets.set(key,[]);
+    buckets.get(key).push(row);
   }
   return keys.map(key=>{
-    const bucket=buckets.get(key);
-    const ledger=bucket?buildFinancialMonthLedger({...bucket,monthKey:key,today}):null;
-    return {date:new Date(key+'T12:00:00'),known:Boolean(earliest&&key>=earliest),income:ledger?.income??0,expense:ledger?.totalExpense??0};
+    const date=new Date(key+'T12:00:00');
+    const known=Boolean(earliest&&key>=earliest);
+    const rows=buckets.get(key);
+    if(!rows)return {date,known,income:0,expense:0};
+    const cash=calculateCashLedgerStats(rows,date,today);
+    const {expensePaid}=buildDashboardCashView({cash,transactions:rows,refDate:date,today});
+    return {date,known,income:cash.income,expense:expensePaid};
   });
 }
 
@@ -76,7 +78,7 @@ export function initHomeTrend(host,caption){
     selected=Math.max(0,Math.min(months.length-1,index));
     const month=months[selected];
     const text=rangeLabel(month.date,month.date)+' · '+(month.known?
-      'Receitas '+exactMoney.format(month.income)+' · Despesas '+exactMoney.format(month.expense):'Sem histórico registrado');
+      'Receitas recebidas '+exactMoney.format(month.income)+' · Despesas pagas '+exactMoney.format(month.expense):'Sem histórico registrado');
     readout.textContent=text;
     svg.setAttribute('aria-valuenow',String(selected+1));svg.setAttribute('aria-valuetext',text);
     draw();
@@ -96,7 +98,7 @@ export function initHomeTrend(host,caption){
     months=next;selected=-1;readout.textContent='';
     const available=months.some(m=>m.income!==0||m.expense!==0);
     svg.toggleAttribute('hidden',!available);legend.hidden=!available;empty.hidden=available;
-    caption.textContent=rangeLabel(months[0].date,months[months.length-1].date)+' · Por competência';
+    caption.textContent=rangeLabel(months[0].date,months[months.length-1].date);
     svg.setAttribute('aria-valuemax',String(months.length));
     svg.setAttribute('aria-valuenow',String(months.length));
     svg.setAttribute('aria-valuetext',abbrev(months[months.length-1].date));

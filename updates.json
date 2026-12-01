@@ -1,16 +1,16 @@
 {
-  "version": "2.9.52",
+  "version": "2.9.53",
   "publishedAt": "01/12/2026",
   "improvementCount": 1,
-  "title": "Botões do resumo financeiro",
-  "summary": "O seletor de período e o atalho para Análises receberam o acabamento da referência.",
+  "title": "Gastos pagos no mês",
+  "summary": "O gráfico Evolução do Início acompanha as receitas recebidas e as despesas pagas em cada mês.",
   "highlights": [
     {
-      "title": "Controles compactos",
-      "text": "O período e Ver análises ficam lado a lado, com contornos finos e ícones de seta."
+      "title": "Pagamento da fatura",
+      "text": "Cada pagamento integral ou parcial entra no gráfico na data e pelo valor pago."
     }
   ],
   "details": [
-    "A área de toque dos dois controles tem 44 pixels de altura."
+    "A linha de despesas segue o mesmo cálculo do card Despesas pagas."
   ]
 }
