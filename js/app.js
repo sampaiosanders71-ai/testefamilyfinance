@@ -15,7 +15,7 @@ import { ensureProfile,foundationHealthCheck } from './database.js?v=2.9.47';
 import { listFamilyData,sendFamilyInvite,respondFamilyInvite,cancelFamilyInvite,updateFamilyPermissions,removeFamilyLink,loadFamilyOverview,subscribeFamilyOverview,getFamilyAccess,familyAccessSignature } from './family.js?v=2.9.47';
 import { getLegacyMigrationStatus,claimLegacyAccount } from './migration.js?v=2.9.47';
 import { updateProfileSettings } from './settings.js?v=2.9.47';
-import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.51';
+import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.52';
 import { localISO,listTransactions,createTransaction,updateTransaction,deleteTransaction,applyBalanceAdjustment,calculateCashStats,filterTransactions } from './finance.js?v=2.9.47';
 import { listCards,createCard,updateCard,deleteCard,createPurchase,updatePurchase,deletePurchase,getPurchase,listPurchases,listInstallments,listInvoiceStatuses,setInvoicePaid,listCardPayments,listCardAdjustments,listCardReconciliations } from './cards.js?v=2.9.47';
 import { listGoals,createGoal,updateGoal,deleteGoal } from './goals.js?v=2.9.47';
@@ -37,7 +37,7 @@ import { saveReserveReconciliation } from './reserve-reconciliation.js?v=2.9.47'
 import { analysisMonthKey,analysisMonthDate,shiftAnalysisMonth,yearMonthKeys,equivalentComparisonSpec,availableAnalysisYears,buildAnalysisPeriod,comparePeriodTotals,compareCategories,compareCards,aggregateBudgetComparison,strongestCategoryChanges,buildMonthlyInsights,buildYearInsights,groupCategoryRowsWithRemainder } from './analytics.js?v=2.9.47';
 import { buildDashboardOverview } from './dashboard-overview.js?v=2.9.47';
 import { buildDashboardCashView, buildDashboardCardView, paidInvoiceMonthsForPurchase } from './dashboard-cash.js?v=2.9.47';
-import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.51';
+import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.52';
 
 initMoneyInputs();
 let authMode='login', authBusy=false, appActionBusy=false, reportDownloadBusy=false, enterAppPromise=null, refreshBusy=false, bootstrapGeneration=0, notificationChannel=null, familyMonitorChannel=null;
@@ -193,7 +193,7 @@ function renderHomeChart(){
   const caption=chartCaption;
   trendHost.hidden=!trend;
   body.hidden=trend;
-  periodSelect.hidden=!trend;
+  periodSelect.parentElement.hidden=!trend;
   periodForm.hidden=!trend||periodSelect.value!=='custom';
   document.querySelectorAll('[data-home-chart]').forEach(button=>{
     button.setAttribute('aria-pressed',String(button.dataset.homeChart===homeChartTab));
@@ -1647,6 +1647,7 @@ document.querySelectorAll('form').forEach(form=>form.addEventListener('reset',()
     renderHomeChart();
   }));
   periodSelect.addEventListener('change',()=>{
+    document.getElementById('home-period-label').textContent=periodSelect.selectedOptions[0].textContent;
     if(periodSelect.value==='custom'){
       periodForm.hidden=false;
       periodCount.focus();

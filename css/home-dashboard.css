@@ -14,7 +14,7 @@
 #module-home .home-kpis { grid-template-columns:repeat(4,minmax(0,1fr)); }
 #module-home .home-kpi-icon { flex-basis:30px; height:36px; background:transparent; }
 #module-home .home-kpi-icon .ui-icon { width:23px; height:23px; }
-#module-home .home-chart-switch { display:flex; margin:10px 0; padding:3px; background:var(--surface2); border-radius:9px; }
+#module-home .home-chart-switch { display:flex; margin:0 0 8px; padding:1px; background:var(--surface2); border-radius:6px; }
 .home-chart-switch button { flex:1; min-height:40px; padding:6px; border:0; border-radius:6px; background:transparent; color:var(--muted); font-weight:650; cursor:pointer; }
 .home-chart-switch button[aria-pressed=true] { background:var(--surface); box-shadow:inset 0 -2px var(--orange); color:var(--text); }
 .home-chart-body { min-width:0; height:225px; display:grid; align-content:center; }
@@ -81,15 +81,31 @@
 #module-home .home-analysis .section-title {
   display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px 14px;
 }
-.home-chart-controls, #home-trend-custom, #home-trend-custom label {
-  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+/* The visible outlines are compact; the entire 44px-high control accepts touch. */
+.home-chart-controls { display:flex; align-items:center; gap:7px; margin-inline-start:auto; }
+.home-period-control, #module-home #quick-analytics {
+  display:inline-grid; position:relative; place-items:center; min-height:44px; width:auto;
+  margin:0; padding:0; border:0; background:transparent; font:inherit; cursor:pointer;
 }
-.home-chart-controls select, #module-home #quick-analytics, #home-trend-custom button {
-  width:auto; min-height:44px; border-radius:9px; padding:7px 10px; font:inherit; font-size:.82rem;
+.home-control-face {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  box-sizing:border-box; height:30px; padding:0 9px; border:1px solid #55595d; border-radius:6px;
+  color:var(--text); background:#101113; font-size:.77rem; line-height:1; white-space:nowrap;
 }
-#module-home #quick-analytics {
-  color:var(--accent-text,var(--orange)); background:color-mix(in srgb,var(--orange) 8%,var(--surface));
-  border:1px solid color-mix(in srgb,var(--orange) 55%,var(--line)); white-space:nowrap;
+.home-control-face svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.home-period-control select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+#quick-analytics .home-control-face { border-color:#a66312; background:#30200d; color:#ffad33; font-weight:650; }
+[data-theme="light"] .home-period-control .home-control-face { background:var(--surface); border-color:#868b90; }
+[data-theme="light"] #quick-analytics .home-control-face { background:#fff1dc; border-color:#c17929; color:#854000; }
+.home-period-control:has(select:focus-visible) .home-control-face,
+#quick-analytics:focus-visible .home-control-face { outline:2px solid var(--orange); outline-offset:2px; }
+#home-trend-custom, #home-trend-custom label { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+#home-trend-custom button { width:auto; min-height:44px; border-radius:9px; padding:7px 10px; font:inherit; font-size:.82rem; }
+@container (max-width:480px) {
+  #module-home .home-analysis .section-title { column-gap:6px; row-gap:0; }
+  #module-home .home-analysis .section-title h3 { font-size:.84rem; }
+  .home-control-face { height:26px; padding:0 7px; gap:4px; font-size:.7rem; }
+  .home-control-face svg { width:12px; height:12px; }
 }
 #home-trend-custom { margin-top:10px; color:var(--muted); font-size:.8rem; }
 #home-trend-custom input { width:5rem; min-height:44px; }

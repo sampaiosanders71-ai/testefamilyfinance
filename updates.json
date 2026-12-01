@@ -1,16 +1,16 @@
 {
-  "version": "2.9.51",
-  "publishedAt": "30/11/2026",
+  "version": "2.9.52",
+  "publishedAt": "01/12/2026",
   "improvementCount": 1,
-  "title": "Evolução no Dashboard",
-  "summary": "Consulte receitas e despesas por competência no período escolhido.",
+  "title": "Botões do resumo financeiro",
+  "summary": "O seletor de período e o atalho para Análises receberam o acabamento da referência.",
   "highlights": [
     {
-      "title": "Período do gráfico",
-      "text": "Escolha 3 meses, 6 meses, 1 ano ou uma quantidade personalizada."
+      "title": "Controles compactos",
+      "text": "O período e Ver análises ficam lado a lado, com contornos finos e ícones de seta."
     }
   ],
   "details": [
-    "Toque ou clique em um mês do gráfico para consultar os valores exatos."
+    "A área de toque dos dois controles tem 44 pixels de altura."
   ]
 }
