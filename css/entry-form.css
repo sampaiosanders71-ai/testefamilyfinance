@@ -93,3 +93,22 @@
  #transaction-form:has(#investment-fields:not([hidden])) .entry-field-description { grid-row:2; }
  #transaction-form:has(#investment-fields:not([hidden])) .entry-field-date {grid-row:1;}
 }
+
+#sale-fields {display:grid;gap:16px;padding:16px 0;border-block:1px solid var(--line)}
+#sale-fields h4,#sale-result h4 {margin:0;font-size:.98rem}
+#sale-heading {color:var(--blue,#399aea)}
+.sale-mode {border:0;padding:0;margin:0;min-width:0}
+.sale-mode legend {margin-bottom:7px;font-size:.86rem;font-weight:600}
+.sale-mode>div {display:flex;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+.sale-mode label {position:relative;display:grid;place-items:center;flex:1;min-height:44px;cursor:pointer;border-radius:9px}
+.sale-mode input {position:absolute;opacity:0}
+.sale-mode label:has(:checked) {box-shadow:inset 0 0 0 1px var(--orange);color:var(--accent-text,var(--orange));font-weight:650}
+.sale-mode label:focus-within {outline:2px solid var(--orange)}
+#sale-result {display:grid;gap:7px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+#sale-outcome {font-size:1.18rem}
+#sale-result[data-sign="loss"] :is(#sale-outcome,#sale-percent) {color:var(--red)}
+#sale-result[data-sign="gain"] :is(#sale-outcome,#sale-percent) {color:var(--green)}
+#sale-result>div {display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted)}
+#sale-result b {color:var(--text)}
+#transaction-form[data-sale="true"] .entry-field-date {grid-column:1/-1}
+#transaction-form[data-sale="true"] .modal-actions>button {flex:1}

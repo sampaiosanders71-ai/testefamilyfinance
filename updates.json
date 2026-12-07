@@ -1,16 +1,16 @@
 {
-  "version": "2.9.54",
-  "publishedAt": "06/12/2026",
+  "version": "2.9.55",
+  "publishedAt": "07/12/2026",
   "improvementCount": 1,
-  "title": "Compras de investimentos",
-  "summary": "Registre o ativo e a quantidade na tela de novo lançamento.",
+  "title": "Venda de investimentos",
+  "summary": "Registre vendas totais ou parciais em Receita e confira o resultado antes de confirmar.",
   "highlights": [
     {
-      "title": "Carteira por ativo",
-      "text": "Busque ações, fundos imobiliários e criptos ou cadastre um ativo manualmente."
+      "title": "Resultado da venda",
+      "text": "Veja o custo da parte vendida, o lucro ou prejuízo e a posição restante."
     }
   ],
   "details": [
-    "Uma posição anterior pode ser registrada sem movimentar o caixa ou vinculada a um aporte existente."
+    "O valor líquido recebido entra na conta e a venda fica no histórico do ativo."
   ]
 }

@@ -1,11 +1,12 @@
-import {initInvestmentForm} from './investment-form.js?v=2.9.54';
-import {loadInvestments,mergeInvestmentBook,holdingGroups,formatUnits,units,investmentTransaction,saveInvestment,removeInvestment} from './investment-book.js?v=2.9.54';
+import {initSaleForm,saleOutcome,salePercent} from './investment-sale.js?v=2.9.55';
+import {initInvestmentForm} from './investment-form.js?v=2.9.55';
+import {loadInvestments,mergeInvestmentBook,holdingGroups,formatUnits,units,investmentTransaction,saveInvestment,saveSale,removeInvestment} from './investment-book.js?v=2.9.55';
 import {homeTrendMonths,initHomeTrend} from './home-trend.js?v=2.9.53';
-import {initEntryForms} from './entry-form.js?v=2.9.54';
+import {initEntryForms} from './entry-form.js?v=2.9.55';
 import {moneyValue,setMoney,initMoneyInputs} from './money-input.js?v=2.9.47';
 import {GOAL_DEFAULT_ICON,goalAppearance,normalizeGoalIcon,nextGoalColor} from './goal-appearance.js?v=2.9.47';
 import {GOAL_ICON_OPTIONS,goalIconSVG} from './goal-icons.js?v=2.9.47';
-import { initTotalWorkspace } from './total-workspace.js?v=2.9.54';
+import { initTotalWorkspace } from './total-workspace.js?v=2.9.55';
 import { pagedList, recentRecords, clearListPages, revealListRecord } from './list-pagination.js?v=2.9.47';
 import { initCardsWorkspace,cardErrorMessage,showCardError } from './cards-workspace.js?v=2.9.47';
 import { adjustmentsAsInstallments,buildCardInvoices,cardToday,cardMonth } from './card-domain.js?v=2.9.47';
@@ -17,7 +18,7 @@ import { ensureProfile,foundationHealthCheck } from './database.js?v=2.9.47';
 import { listFamilyData,sendFamilyInvite,respondFamilyInvite,cancelFamilyInvite,updateFamilyPermissions,removeFamilyLink,loadFamilyOverview,subscribeFamilyOverview,getFamilyAccess,familyAccessSignature } from './family.js?v=2.9.47';
 import { getLegacyMigrationStatus,claimLegacyAccount } from './migration.js?v=2.9.47';
 import { updateProfileSettings } from './settings.js?v=2.9.47';
-import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.54';
+import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.55';
 import { localISO,listTransactions,createTransaction,updateTransaction,deleteTransaction,applyBalanceAdjustment,calculateCashStats,filterTransactions } from './finance.js?v=2.9.47';
 import { listCards,createCard,updateCard,deleteCard,createPurchase,updatePurchase,deletePurchase,getPurchase,listPurchases,listInstallments,listInvoiceStatuses,setInvoicePaid,listCardPayments,listCardAdjustments,listCardReconciliations } from './cards.js?v=2.9.47';
 import { listGoals,createGoal,updateGoal,deleteGoal } from './goals.js?v=2.9.47';
@@ -39,12 +40,12 @@ import { saveReserveReconciliation } from './reserve-reconciliation.js?v=2.9.47'
 import { analysisMonthKey,analysisMonthDate,shiftAnalysisMonth,yearMonthKeys,equivalentComparisonSpec,availableAnalysisYears,buildAnalysisPeriod,comparePeriodTotals,compareCategories,compareCards,aggregateBudgetComparison,strongestCategoryChanges,buildMonthlyInsights,buildYearInsights,groupCategoryRowsWithRemainder } from './analytics.js?v=2.9.47';
 import { buildDashboardOverview } from './dashboard-overview.js?v=2.9.47';
 import { buildDashboardCashView, buildDashboardCardView, paidInvoiceMonthsForPurchase } from './dashboard-cash.js?v=2.9.47';
-import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.54';
+import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.55';
 
 initMoneyInputs();
 let authMode='login', authBusy=false, appActionBusy=false, reportDownloadBusy=false, enterAppPromise=null, refreshBusy=false, bootstrapGeneration=0, notificationChannel=null, familyMonitorChannel=null;
 let currentUser=null, currentProfile=null;
-let cardsWorkspace=null,entryForms=null,investmentForm=null;
+let cardsWorkspace=null,entryForms=null,investmentForm=null,saleForm=null;
 let dashboardDate=new Date(new Date().getFullYear(),new Date().getMonth(),1,12);
 let budgetDate=new Date(new Date().getFullYear(),new Date().getMonth(),1,12);
 let dashboardBudget={plan:null,items:[]};
@@ -131,7 +132,7 @@ async function loadDeferredStartupData(generation){
 
 async function loadNotificationStartupData(generation){
   try{
-    await syncFinancialNotifications({budget:dashboardBudget,transactions:state.transactions.filter(t=>t.investment?.mode!=='purchase'),installments:state.installments,cards:state.cards,invoiceStatuses:state.invoiceStatuses,goals:state.goals,categories:state.categories});
+    await syncFinancialNotifications({budget:dashboardBudget,transactions:state.transactions.filter(t=>!['purchase','sale'].includes(t.investment?.mode)),installments:state.installments,cards:state.cards,invoiceStatuses:state.invoiceStatuses,goals:state.goals,categories:state.categories});
     const notifications=await listNotifications();
     if(generation!==bootstrapGeneration||!currentUser)return;
     state.notifications=notifications;
@@ -176,7 +177,7 @@ async function enterApp(session){
   return enterAppPromise;
 }
 
-async function refreshAll({throwOnError=false}={}){if(refreshBusy)return;refreshBusy=true;setLoading(true);try{const [transactions,investments,cards,purchases,installments,invoiceStatuses,cardPayments,cardAdjustments,cardReconciliations,goals,budget,planning,categories,family,migration]=await Promise.all([listTransactions(),loadInvestments(),listCards(),listPurchases(),listInstallments(),listInvoiceStatuses(),listCardPayments(),listCardAdjustments(),listCardReconciliations(),listGoals(),getBudget(budgetDate),listPlanningMonth(dashboardDate),listCategories(),listFamilyData(),getLegacyMigrationStatus()]);state={...mergeInvestmentBook(transactions,investments),cards,purchases,installments:[...installments.map(i=>({...i,legacy_covered_amount:cardReconciliations.filter(r=>r.installment_id===i.id).reduce((sum,r)=>sum+Number(r.amount),0)})),...adjustmentsAsInstallments(cardAdjustments,cards)],invoiceStatuses,cardPayments,cardAdjustments,cardReconciliations,goals,budget,planning,categories,family,migration,notifications:state.notifications||[]};if(planningSameMonth(budgetDate,dashboardDate))dashboardBudget=budget;if(planningMonthKey(planningDate)===planningMonthKey(dashboardDate))planningItems=planning;await syncFinancialNotifications({budget:dashboardBudget,transactions:state.transactions.filter(t=>t.investment?.mode!=='purchase'),installments:state.installments,cards:state.cards,invoiceStatuses:state.invoiceStatuses,goals:state.goals,categories:state.categories});state.notifications=await listNotifications();renderAll()}catch(error){console.error(error);toast(error?.message||'Falha ao sincronizar dados.','error');if(throwOnError)throw error;}finally{setLoading(false);refreshBusy=false}}
+async function refreshAll({throwOnError=false}={}){if(refreshBusy)return;refreshBusy=true;setLoading(true);try{const [transactions,investments,cards,purchases,installments,invoiceStatuses,cardPayments,cardAdjustments,cardReconciliations,goals,budget,planning,categories,family,migration]=await Promise.all([listTransactions(),loadInvestments(),listCards(),listPurchases(),listInstallments(),listInvoiceStatuses(),listCardPayments(),listCardAdjustments(),listCardReconciliations(),listGoals(),getBudget(budgetDate),listPlanningMonth(dashboardDate),listCategories(),listFamilyData(),getLegacyMigrationStatus()]);state={...mergeInvestmentBook(transactions,investments),cards,purchases,installments:[...installments.map(i=>({...i,legacy_covered_amount:cardReconciliations.filter(r=>r.installment_id===i.id).reduce((sum,r)=>sum+Number(r.amount),0)})),...adjustmentsAsInstallments(cardAdjustments,cards)],invoiceStatuses,cardPayments,cardAdjustments,cardReconciliations,goals,budget,planning,categories,family,migration,notifications:state.notifications||[]};if(planningSameMonth(budgetDate,dashboardDate))dashboardBudget=budget;if(planningMonthKey(planningDate)===planningMonthKey(dashboardDate))planningItems=planning;await syncFinancialNotifications({budget:dashboardBudget,transactions:state.transactions.filter(t=>!['purchase','sale'].includes(t.investment?.mode)),installments:state.installments,cards:state.cards,invoiceStatuses:state.invoiceStatuses,goals:state.goals,categories:state.categories});state.notifications=await listNotifications();renderAll()}catch(error){console.error(error);toast(error?.message||'Falha ao sincronizar dados.','error');if(throwOnError)throw error;}finally{setLoading(false);refreshBusy=false}}
 
 function renderAll(){renderHome();if(document.getElementById('goal-history-dialog')?.open)renderGoalHistory();if(document.getElementById('reserve-dialog')?.open)renderReserveDetails();renderTransactionPeriodOptions();renderTransactions();renderCards();renderGoals();renderBudget();renderPlanningHome();renderPlanning();renderFamily();renderSettings();renderCategoriesManager();renderNotifications();void totalDetails.refresh();if(!document.getElementById('module-analytics')?.classList.contains('hidden'))void renderAnalytics()}
 
@@ -314,7 +315,7 @@ function sharedTransactionRowHTML(t,{compact=false}={}){
   const labels={income:'Receita',consumption:'Despesa',resgate:'Resgate',allocation:'Reserva',transfer:'Transferência',adjustment:'Ajuste',payment:'Pagamento de fatura',reversal:'Correção de pagamento',refund:'Estorno de compra',legacy:'Revisar'};
   const rawNature=isAdj?'adjustment':isCardInvoiceReversal(t)?'reversal':isCardPurchaseRefund(t)?'refund':isCardInvoicePayment(t)?'payment':t.financial_nature||'legacy';
   const nature=Object.hasOwn(labels,rawNature)?rawNature:'legacy';
-  return `<div data-total-transaction="${key}" class="${compact?'home-transaction transaction-entry-compact home-tx-entry':'transaction-entry-full tx-entry'}">${icon}<div class="tx-copy"><span class="tx-nature tx-nature-${nature}">${t.investment?'Investimento':labels[nature]}</span><div class="tx-title" title="${name}">${name}</div><div class="tx-meta"><span>${escapeHTML(t.category||'Outros')}</span><span>${formatDate(t.occurred_on)}</span>${t.recurring_group_id?'<span>Recorrente</span>':''}</div></div><div class="tx-side"><strong class="tx-value ${signed>=0?'positive':'negative'}">${signed>=0?'+':'−'} ${formatBRL(Math.abs(signed))}</strong><div class="row-actions">${actions}</div></div></div>`;
+  return `<div data-total-transaction="${key}" class="${compact?'home-transaction transaction-entry-compact home-tx-entry':'transaction-entry-full tx-entry'}">${icon}<div class="tx-copy"><span class="tx-nature tx-nature-${nature}">${t.investment?.mode==='sale'?'Venda de investimento':t.investment?'Investimento':labels[nature]}</span><div class="tx-title" title="${name}">${name}</div><div class="tx-meta"><span>${escapeHTML(t.category||'Outros')}</span><span>${formatDate(t.occurred_on)}</span>${t.investment?.mode==='sale'?'<span>'+saleOutcome(Math.round(t.amount*100)-Math.round(t.investment.sale_cost*100))+'</span>':''}${t.recurring_group_id?'<span>Recorrente</span>':''}</div></div><div class="tx-side"><strong class="tx-value ${signed>=0?'positive':'negative'}">${signed>=0?'+':'−'} ${formatBRL(Math.abs(signed))}</strong><div class="row-actions">${actions}</div></div></div>`;
 }
 function transactionRowHTML(t){return sharedTransactionRowHTML(t,{compact:false});}
 function renderTransactionPeriodOptions(){const select=document.getElementById('transaction-filter-month');if(!select)return;const current=select.value||'';const months=[...new Set(state.transactions.map(t=>String(t.occurred_on||'').slice(0,7)).filter(v=>/^\d{4}-\d{2}$/.test(v)))].sort().reverse();select.innerHTML='<option value="">Todos os períodos</option>'+months.map(value=>{const [y,m]=value.split('-').map(Number);return `<option value="${value}">${escapeHTML(monthLabel(new Date(y,m-1,1,12)))}</option>`}).join('');select.value=current&&months.includes(current)?current:'';}
@@ -1374,10 +1375,10 @@ function updateNatureSuggestion(){
  if(!desc||!field||!hint)return;
  const direction=Number(document.getElementById('transaction-direction').value);
  const suggestion=suggestNature(desc.value,document.getElementById('transaction-category').value);
- const allowed=direction>0?['income','transfer','resgate']:['consumption','allocation','investment','transfer'];
+ const allowed=direction>0?['income','transfer','resgate',...(!document.getElementById('transaction-id').value||document.getElementById('transaction-form').dataset.lockInvestment==='sale'?['sale']:[])]:['consumption','allocation','investment','transfer'];
  for(const option of field.options){option.disabled=!allowed.includes(option.value);option.hidden=!allowed.includes(option.value)}
  if(!allowed.includes(field.value)){field.value=direction>0?'income':'consumption';delete field.dataset.manuallySet;}
- const relevant=field.value!=='investment'&&!!suggestion&&allowed.includes(suggestion)&&field.value!==suggestion;
+ const relevant=!['sale','investment'].includes(field.value)&&!!suggestion&&allowed.includes(suggestion)&&field.value!==suggestion;
  hint.classList.toggle('suggested',relevant);
  hint.classList.toggle('hidden',!relevant);
  hint.replaceChildren();
@@ -1390,7 +1391,7 @@ function updateNatureSuggestion(){
  updateGoalLinkUI();
 }
 function updateGoalLinkUI({reset=false}={}){
- investmentForm?.sync();
+ investmentForm?.sync();saleForm?.sync();
   const nature=document.getElementById('transaction-nature')?.value;
   const direction=Number(document.getElementById('transaction-direction')?.value||-1);
   const wrap=document.getElementById('transaction-goal-wrap'),checkbox=document.getElementById('transaction-goal-link');
@@ -1406,8 +1407,18 @@ function updateGoalLinkUI({reset=false}={}){
   picker.classList.toggle('hidden',!isAllocation||!checkbox.checked);
 }
 function resetNatureField(nature,{manual=false}={}){const field=document.getElementById('transaction-nature');if(manual)field.dataset.manuallySet='1';else delete field.dataset.manuallySet;field.value=nature||'consumption';updateNatureSuggestion();updateGoalLinkUI({reset:true});}
-function openNewTransaction(){document.getElementById('transaction-form').reset();document.getElementById('transaction-nature').disabled=false;resetNatureField('consumption');fillCategorySelect('transaction-category','',categoryKindFromDirection(document.getElementById('transaction-direction').value));document.getElementById('transaction-id').value='';document.getElementById('transaction-dialog-title').textContent='Novo lançamento';document.getElementById('transaction-date').value=localISO();document.getElementById('transaction-recurring-count').value='12';document.getElementById('recurring-fields').classList.remove('hidden');document.getElementById('recurring-count-wrap').classList.add('hidden');setFormError('transaction-form-error','');entryForms?.beforeOpen('cash');investmentForm?.prepare();openDialog('transaction-dialog')}
-function openEditTransaction(id){if(isCardPurchaseRefund(state.transactions.find(t=>t.id===id))||isCardInvoicePayment(state.transactions.find(t=>t.id===id))||String(state.transactions.find(t=>t.id===id)?.reference_key||'').startsWith('invoice-reversal:'))return toast('Corrija este pagamento nos detalhes da fatura.','error');const entry=(state.investments||[]).find(e=>e.id===id||e.transaction_id===id);
+function openNewTransaction(){saleForm?.reset();document.getElementById('transaction-form').dataset.lockInvestment='false';document.getElementById('transaction-id').value='';document.getElementById('transaction-form').reset();document.getElementById('transaction-nature').disabled=false;resetNatureField('consumption');fillCategorySelect('transaction-category','',categoryKindFromDirection(document.getElementById('transaction-direction').value));document.getElementById('transaction-id').value='';document.getElementById('transaction-dialog-title').textContent='Novo lançamento';document.getElementById('transaction-date').value=localISO();document.getElementById('transaction-recurring-count').value='12';document.getElementById('recurring-fields').classList.remove('hidden');document.getElementById('recurring-count-wrap').classList.add('hidden');setFormError('transaction-form-error','');entryForms?.beforeOpen('cash');investmentForm?.prepare();openDialog('transaction-dialog')}
+function openEditTransaction(id){saleForm?.reset();if(isCardPurchaseRefund(state.transactions.find(t=>t.id===id))||isCardInvoicePayment(state.transactions.find(t=>t.id===id))||String(state.transactions.find(t=>t.id===id)?.reference_key||'').startsWith('invoice-reversal:'))return toast('Corrija este pagamento nos detalhes da fatura.','error');const entry=(state.investments||[]).find(e=>e.id===id||e.transaction_id===id);
+ if(entry?.mode==='sale'){
+   openNewTransaction();
+   const form=document.getElementById('transaction-form');
+   form.dataset.lockInvestment='sale';document.getElementById('transaction-id').value=id;
+   document.getElementById('transaction-direction').value='1';
+   resetNatureField('sale',{manual:true});
+   document.getElementById('transaction-nature').disabled=true;
+   document.getElementById('transaction-dialog-title').textContent='Editar venda';
+   entryForms?.beforeOpen('cash');saleForm.edit(entry);return;
+ }
  const t=state.transactions.find(x=>x.id===id)||(entry&&investmentTransaction(entry));if(!t||t.type==='balance_adjustment')return;document.getElementById('transaction-form').reset();document.getElementById('transaction-direction').value=String(t.direction);fillCategorySelect('transaction-category',t.category||'Outros',categoryKindFromDirection(t.direction));document.getElementById('transaction-id').value=t.id;document.getElementById('transaction-dialog-title').textContent='Editar lançamento';document.getElementById('transaction-direction').value=String(t.direction);document.getElementById('transaction-description').value=t.description||'';setMoney('transaction-amount',Number(t.amount));document.getElementById('transaction-date').value=t.occurred_on;document.getElementById('transaction-category').value=t.category||'Outros';document.getElementById('transaction-notes').value=t.notes||'';resetNatureField(entry?'investment':t.financial_nature||(Number(t.direction)>0?'income':classifyTransaction(t)==='allocation'?'allocation':'consumption'),{manual:true});if(t.goal_id&&['allocation','resgate'].includes(t.financial_nature)){document.getElementById('transaction-goal-link').checked=true;updateGoalLinkUI();document.getElementById('transaction-goal-id').value=t.goal_id;}document.getElementById('recurring-fields').classList.add('hidden');setFormError('transaction-form-error','');entryForms?.beforeOpen('cash');investmentForm?.prepare(entry,entry?null:t);openDialog('transaction-dialog')}
 function openBalance(){const cash=calculateCashStats(state.transactions,dashboardDate);document.getElementById('balance-form').reset();document.getElementById('balance-dialog-current').textContent=formatBRL(cash.balance);document.getElementById('balance-date').value=localISO();setFormError('balance-form-error','');openDialog('balance-dialog')}
 function openNewCard(){document.getElementById('card-form').reset();document.getElementById('card-id').value='';document.getElementById('card-interest').value='0';document.getElementById('card-dialog-title').textContent='Novo cartão';document.getElementById('card-archive-btn').classList.add('hidden');setFormError('card-form-error','');openDialog('card-dialog')}
@@ -1585,7 +1596,17 @@ async function generateSelectedReport() {
   }
 }
 
-async function onTransactionSubmit(event){event.preventDefault();const submittedForm=event.currentTarget;const btn=document.getElementById('transaction-save-btn');setButtonBusy(btn,true);setFormError('transaction-form-error','');try{const id=document.getElementById('transaction-id').value;const input={direction:Number(document.getElementById('transaction-direction').value),description:document.getElementById('transaction-description').value,amount:Number(moneyValue('transaction-amount')),date:document.getElementById('transaction-date').value,category:document.getElementById('transaction-category').value,notes:document.getElementById('transaction-notes').value,recurring:document.getElementById('transaction-recurring').checked,recurringCount:Number(document.getElementById('transaction-recurring-count').value),financialNature:document.getElementById('transaction-nature').value,goalId:document.getElementById('transaction-goal-link').checked?document.getElementById('transaction-goal-id').value:null};if(!input.description.trim()||!input.date||input.amount<=0)throw new Error('Preencha descrição, data e um valor maior que zero.');if(!input.category)throw new Error('Ative ou crie uma categoria em Configurações > Categorias antes de salvar.');if(id&&state.investments?.some(e=>e.id===id||e.transaction_id===id)&&input.financialNature!=='investment')throw Error('Este registro está vinculado a um ativo.');
+async function onTransactionSubmit(event){event.preventDefault();const submittedForm=event.currentTarget;const btn=document.getElementById('transaction-save-btn');setButtonBusy(btn,true);setFormError('transaction-form-error','');try{const id=document.getElementById('transaction-id').value;
+  if(document.getElementById('transaction-nature').value==='sale'){
+    if(id&&!state.investments?.some(e=>e.id===id&&e.mode==='sale'))throw Error('Abra um novo lançamento para registrar uma venda.');
+    const {row}=saleForm.read();
+    await runAppOperation('Salvando venda…','Atualizando saldo e posição.',async()=>{
+      await saveSale({row,operation:formOperation(submittedForm,row)},id);
+      closeDialog('transaction-dialog');await refreshAll({throwOnError:true});toast('Venda registrada.','success');
+    },{animateDashboard:true});
+    return;
+  }
+  const input={direction:Number(document.getElementById('transaction-direction').value),description:document.getElementById('transaction-description').value,amount:Number(moneyValue('transaction-amount')),date:document.getElementById('transaction-date').value,category:document.getElementById('transaction-category').value,notes:document.getElementById('transaction-notes').value,recurring:document.getElementById('transaction-recurring').checked,recurringCount:Number(document.getElementById('transaction-recurring-count').value),financialNature:document.getElementById('transaction-nature').value,goalId:document.getElementById('transaction-goal-link').checked?document.getElementById('transaction-goal-id').value:null};if(!input.description.trim()||!input.date||input.amount<=0)throw new Error('Preencha descrição, data e um valor maior que zero.');if(!input.category)throw new Error('Ative ou crie uma categoria em Configurações > Categorias antes de salvar.');if(id&&state.investments?.some(e=>e.id===id||e.transaction_id===id)&&input.financialNature!=='investment')throw Error('Este registro está vinculado a um ativo.');
   if(input.financialNature==='investment'){
     input.investment=investmentForm.read();
     const entry=(state.investments||[]).find(e=>e.id===id||e.transaction_id===id);
@@ -1634,7 +1655,7 @@ async function handleDynamicClick(event){const target=event.target.closest('butt
       await removeInvestment(entry);closeDialog('asset-history-dialog');await refreshAll({throwOnError:true});
     });return;
   }
-  if(target.dataset.deleteTransaction){const id=target.dataset.deleteTransaction;const t=state.transactions.find(x=>x.id===id);const series=!!t?.recurring_group_id;let removeSeries=false;if(series){removeSeries=confirm('Este lançamento é recorrente. OK = excluir toda a série. Cancelar = escolher apenas esta ocorrência.');if(!removeSeries&&!confirm('Excluir somente esta ocorrência?'))return;}else if(!confirm('Excluir este lançamento?'))return;return await runAppOperation(removeSeries?'Excluindo série…':'Excluindo lançamento…',removeSeries?'Removendo todas as ocorrências desta série recorrente.':'Removendo o lançamento selecionado.',async()=>{if(t?.investment?.mode==='purchase')await removeInvestment(t.investment,removeSeries);else await deleteTransaction(id,removeSeries);toast('Lançamento excluído.','success');syncOperationMessage('Conferindo o histórico completo após a exclusão.');await refreshAll()},{animateDashboard:true})}
+  if(target.dataset.deleteTransaction){const id=target.dataset.deleteTransaction;const t=state.transactions.find(x=>x.id===id);const series=!!t?.recurring_group_id;let removeSeries=false;if(series){removeSeries=confirm('Este lançamento é recorrente. OK = excluir toda a série. Cancelar = escolher apenas esta ocorrência.');if(!removeSeries&&!confirm('Excluir somente esta ocorrência?'))return;}else if(!confirm('Excluir este lançamento?'))return;return await runAppOperation(removeSeries?'Excluindo série…':'Excluindo lançamento…',removeSeries?'Removendo todas as ocorrências desta série recorrente.':'Removendo o lançamento selecionado.',async()=>{if(['purchase','sale'].includes(t?.investment?.mode))await removeInvestment(t.investment,removeSeries);else await deleteTransaction(id,removeSeries);toast('Lançamento excluído.','success');syncOperationMessage('Conferindo o histórico completo após a exclusão.');await refreshAll()},{animateDashboard:true})}
   if(target.dataset.editCard)return openEditCard(target.dataset.editCard);
   if(target.dataset.deleteCard){if(!confirm('Excluir o cartão e todas as compras/parcelas vinculadas?'))return;return await runAppOperation('Excluindo cartão…','Removendo o cartão e os registros vinculados.',async()=>{await deleteCard(target.dataset.deleteCard);toast('Cartão excluído.','success');syncOperationMessage();await refreshAll()},{animateDashboard:true})}
   if(target.dataset.newPurchase)return openNewPurchase(target.dataset.newPurchase);
@@ -1654,7 +1675,7 @@ async function handleDynamicClick(event){const target=event.target.closest('butt
   if(target.dataset.deleteGoal){if(!confirm('Excluir esta meta?'))return;return await runAppOperation('Excluindo meta…','Removendo a meta selecionada.',async()=>{await deleteGoal(target.dataset.deleteGoal);toast('Meta excluída.','success');syncOperationMessage();await refreshAll()})}
   if(target.dataset.goModule){if(target.dataset.goModule==='settings')closeSettingsPages();if(target.dataset.goModule==='planning'){showModule('planning');if(target.dataset.planningTarget)setPlanningSection(target.dataset.planningTarget);void loadPlanningMonth(planningDate,{quiet:true});return}return showModule(target.dataset.goModule)}
 }catch(e){console.error(e);toast(e.message||'Não foi possível concluir a ação.','error')}}
-function bindUI(){investmentForm=initInvestmentForm(()=>state);entryForms=initEntryForms({getCards:()=>state.cards,onNewTransaction:openNewTransaction,onNewPurchase:openNewPurchase,onPurchaseChange:updatePurchaseSummary});cardsWorkspace=initCardsWorkspace({totalDetails,getState:()=>state,onRefresh:()=>refreshAll({throwOnError:true}),onOperation:runAppOperation,onNewPurchase:openNewPurchase,onLoadPurchase:resolvePurchase,onEditPurchase:openEditPurchase,onEditCard:openEditCard,onCancelPurchase:async id=>runAppOperation('Excluindo compra…','Preservando o histórico da exclusão.',async()=>{await deletePurchase(id);await refreshAll();toast('Compra excluída.','success')},{animateDashboard:true})});
+function bindUI(){saleForm=initSaleForm(()=>state.investments||[]);investmentForm=initInvestmentForm(()=>state);entryForms=initEntryForms({getCards:()=>state.cards,onNewTransaction:openNewTransaction,onNewPurchase:openNewPurchase,onPurchaseChange:updatePurchaseSummary});cardsWorkspace=initCardsWorkspace({totalDetails,getState:()=>state,onRefresh:()=>refreshAll({throwOnError:true}),onOperation:runAppOperation,onNewPurchase:openNewPurchase,onLoadPurchase:resolvePurchase,onEditPurchase:openEditPurchase,onEditCard:openEditCard,onCancelPurchase:async id=>runAppOperation('Excluindo compra…','Preservando o histórico da exclusão.',async()=>{await deletePurchase(id);await refreshAll();toast('Compra excluída.','success')},{animateDashboard:true})});
   document.getElementById('purchase-mode').addEventListener('change',updatePurchaseSummary);document.getElementById('purchase-installments').addEventListener('input',updatePurchaseSummary);
 document.querySelectorAll('form').forEach(form=>form.addEventListener('reset',()=>clearFormOperation(form)));setAuthMode(authMode);fillCategorySelect('transaction-category','',categoryKindFromDirection(document.getElementById('transaction-direction')?.value||1));fillCategorySelect('purchase-category','','expense');fillCategorySelect('planning-category','',categoryKindFromDirection(document.getElementById('planning-direction')?.value||1));document.getElementById('transaction-filter-month').value='';document.getElementById('app-loading-dialog')?.addEventListener('cancel',event=>event.preventDefault());
   document.getElementById('auth-toggle').addEventListener('click',()=>{if(authBusy)return;authMode=authMode==='login'?'register':'login';setAuthError('');setAuthMode(authMode)});
@@ -1764,9 +1785,9 @@ function showAssetHistory(key){
  const group=holdingGroups(state.investments,localISO()).groups.find(g=>g.asset_key===key);
  if(!group)return;
  document.getElementById('asset-history-title').textContent=group.asset_name+' · '+group.symbol;
- const rows=group.entries.slice().sort((a,b)=>b.occurred_on.localeCompare(a.occurred_on));
+ const rows=recentRecords(group.entries);
  document.getElementById('asset-history-rows').innerHTML=pagedList('asset-investments',rows,e=>
-   `<div class="reserve-composition-row"><span>${formatDate(e.occurred_on)} · ${formatUnits(e.quantity)} ${units[e.asset_type]}</span><strong>${formatBRL(e.amount)}</strong><button class="mini-btn" data-asset-edit="${escapeHTML(e.id)}">Editar</button><button class="mini-btn" data-asset-remove="${escapeHTML(e.id)}">${e.mode==='linked'?'Desvincular':'Excluir'}</button></div>`,
+   `<div class="reserve-composition-row"><span>${e.mode==='sale'?'Venda · ':''}${formatDate(e.occurred_on)} · ${formatUnits(e.quantity)} ${units[e.asset_type]}</span><strong>${formatBRL(e.amount)}</strong>${e.mode==='sale'?'<span>'+saleOutcome(Math.round(e.amount*100)-Math.round(e.sale_cost*100))+' '+salePercent(Math.round(e.amount*100)-Math.round(e.sale_cost*100),Math.round(e.sale_cost*100))+'</span>':''}<button class="mini-btn" data-asset-edit="${escapeHTML(e.id)}">Editar</button><button class="mini-btn" data-asset-remove="${escapeHTML(e.id)}">${e.mode==='linked'?'Desvincular':'Excluir'}</button></div>`,
    {context:key,label:'registros',empty:''});
  openDialog('asset-history-dialog');
 }

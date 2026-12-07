@@ -21,6 +21,7 @@ export async function loadInvestments(){
   }
 }
 export function investmentTransaction(entry){
+  if(entry.mode==='sale')return {...entry,type:'income',direction:1,financial_nature:'transfer',affects_month_result:false,source:'manual',investment:entry};
   return {...entry,type:'expense',direction:-1,financial_nature:'allocation',affects_month_result:true,
     source:'manual',reserve_reconciliation:'separate',investment:entry};
 }
@@ -30,16 +31,33 @@ export function mergeInvestmentBook(transactions,entries){
   for(const row of entries){
     if(row.mode==='linked'){
       const t=byId.get(row.transaction_id);
-      if(!t||!canLink(t))continue;
+      if(!t||!canLink(t)){
+        if(row.basis_locked)investments.push({...row,mode:'opening'});
+        continue;
+      }
       const effective={...row,amount:t.amount,description:t.description,occurred_on:t.occurred_on,category:t.category};
       byId.set(t.id,{...t,reserve_reconciliation:'separate',investment:effective});
-      investments.push(effective);
+      investments.push(row.basis_locked?{...row,cashBasis:t.amount}:effective);
     }else{
       investments.push(row);
-      if(row.mode==='purchase')byId.set(row.id,investmentTransaction(row));
+      if(row.mode==='purchase'||row.mode==='sale')byId.set(row.id,investmentTransaction(row));
     }
   }
   return {transactions:[...byId.values()],investments};
+}
+export function unitParts(value){
+  const [whole,fraction='']=String(value).split('.');
+  return BigInt(whole+fraction.padEnd(18,'0'));
+}
+export function unitText(parts){
+  const digits=String(parts).padStart(19,'0');
+  return digits.slice(0,-18)+'.'+digits.slice(-18);
+}
+export function quoteSale(group,quantity,netCents){
+  const total=unitParts(group.units),sold=unitParts(quantity);
+  if(sold<=0n||sold>total)throw Error('A quantidade vendida deve estar dentro da posição disponível.');
+  const cost=Number((2n*BigInt(group.cents)*sold+total)/(2n*total));
+  return {cost,result:netCents-cost,remaining:unitText(total-sold)};
 }
 export function holdingGroups(entries=[],today){
   const groups=new Map();let openingCents=0;
@@ -47,13 +65,18 @@ export function holdingGroups(entries=[],today){
     if(e.occurred_on>today)continue;
     if(!groups.has(e.asset_key))groups.set(e.asset_key,{...e,cents:0,unitParts:0n,entries:[]});
     const g=groups.get(e.asset_key),cents=Math.round(Number(e.amount)*100);
-    const [whole,fraction='']=String(e.quantity).split('.');
-    g.cents+=cents;g.unitParts+=BigInt(whole+fraction.padEnd(18,'0'));g.entries.push(e);
-    if(e.mode==='opening')openingCents+=cents;
+    if(e.mode==='sale'){
+      const cost=Math.round(Number(e.sale_cost)*100);
+      g.cents-=cost;g.unitParts-=unitParts(e.quantity);openingCents-=cost;
+    }else{
+      g.cents+=cents;g.unitParts+=unitParts(e.quantity);
+      if(e.mode==='opening')openingCents+=cents;
+      if(e.cashBasis!=null)openingCents+=cents-Math.round(Number(e.cashBasis)*100);
+    }
+    g.entries.push(e);
   }
   for(const g of groups.values()){
-    const digits=String(g.unitParts).padStart(19,'0');
-    g.units=digits.slice(0,-18)+'.'+digits.slice(-18);
+    g.units=unitText(g.unitParts);
     delete g.unitParts;
   }
   return {groups:[...groups.values()],opening:openingCents/100};
@@ -81,4 +104,15 @@ export async function removeInvestment(row,series=false){
   const group=series&&row.recurring_group_id;
   const {error}=await supabase.from(table).delete().eq('user_id',user.id).eq(group?'recurring_group_id':'id',group||row.id);
   if(error)throw error;
+}
+
+export async function saveSale(input,editId){
+  const {id:user_id}=await getCurrentUser();
+  const row={...input.row,user_id};
+  if(editId){
+    const {error}=await supabase.from(table).update(row).eq('user_id',user_id).eq('mode','sale').eq('id',editId).select('id').single();
+    if(error)throw error;
+  }else{
+    await insertOnce(supabase,table,[{...row,id:operationIds(input)[0]}],user_id,'id');
+  }
 }

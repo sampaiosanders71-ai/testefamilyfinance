@@ -1,4 +1,4 @@
-import {holdingGroups,formatUnits,units} from './investment-book.js?v=2.9.54';
+import {holdingGroups,formatUnits,units} from './investment-book.js?v=2.9.55';
 import {goalAppearance} from './goal-appearance.js?v=2.9.47';
 import {goalIconSVG} from './goal-icons.js?v=2.9.47';
 import {categoryIconSVG,CATEGORY_COLOR_OPTIONS} from './categories.js?v=2.9.47';

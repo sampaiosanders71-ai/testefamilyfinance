@@ -1,4 +1,4 @@
-import {assetTypes,canLink,units} from './investment-book.js?v=2.9.54';
+import {assetTypes,canLink,units} from './investment-book.js?v=2.9.55';
 import {localISO} from './finance.js?v=2.9.47';
 import {setMoney} from './money-input.js?v=2.9.47';
 
