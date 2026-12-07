@@ -1,3 +1,4 @@
+import {holdingGroups,formatUnits,units} from './investment-book.js?v=2.9.54';
 import {goalAppearance} from './goal-appearance.js?v=2.9.47';
 import {goalIconSVG} from './goal-icons.js?v=2.9.47';
 import {categoryIconSVG,CATEGORY_COLOR_OPTIONS} from './categories.js?v=2.9.47';
@@ -70,8 +71,10 @@ export function initTotalWorkspace({getContext,onNavigate,verifyFamily}){
   if(field==='reserve'){
    const position=buildReservePosition({goals:s.goals,transactions:s.transactions,today});
    const rows=position.accountedGoals.map(({goal,progress})=>compositionRow('goal:'+goal.id,goal.name,progress.saved,'Saldo atual da meta',{kind:'goal',id:goal.id}));
-   rows.push(...position.independent.map(t=>transactionEntry(t,t.financial_nature==='allocation'?Number(t.amount):-Number(t.amount))));
-   return composition('Saldo reservado confirmado',position.confirmedBalance,rows,{subtitle:'Até '+today.split('-').reverse().join('/'),signed:true,warning:[position.pending.length?`${position.pending.length} movimentos pendentes fora do total`:null,position.archivedWithFunds.length?`${position.archivedWithFunds.length} metas arquivadas com saldo fora do total`:null].filter(Boolean).join(' · '),note:'Metas não arquivadas + reservas independentes confirmadas − resgates independentes. '+position.pending.length+' movimentos não conciliados e '+position.archivedWithFunds.length+' metas arquivadas com saldo ficam fora deste total.'});
+   const holdings=holdingGroups(s.investments,today);
+   rows.push(...holdings.groups.map(g=>compositionRow('asset:'+g.asset_key,g.asset_name+' · '+g.symbol,g.cents/100,formatUnits(g.units)+' '+units[g.asset_type],{kind:'asset',key:g.asset_key})));
+   rows.push(...position.independent.filter(t=>!t.investment).map(t=>transactionEntry(t,t.financial_nature==='allocation'?Number(t.amount):-Number(t.amount))));
+   return composition('Saldo reservado confirmado',position.confirmedBalance+holdings.opening,rows,{subtitle:'Até '+today.split('-').reverse().join('/'),signed:true,warning:[position.pending.length?`${position.pending.length} movimentos pendentes fora do total`:null,position.archivedWithFunds.length?`${position.archivedWithFunds.length} metas arquivadas com saldo fora do total`:null].filter(Boolean).join(' · '),note:'Metas não arquivadas + reservas independentes confirmadas − resgates independentes. '+position.pending.length+' movimentos não conciliados e '+position.archivedWithFunds.length+' metas arquivadas com saldo ficam fora deste total.'});
   }
  }
  function wireHome(){

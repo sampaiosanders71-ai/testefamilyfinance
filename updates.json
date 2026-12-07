@@ -1,16 +1,16 @@
 {
-  "version": "2.9.53",
-  "publishedAt": "01/12/2026",
+  "version": "2.9.54",
+  "publishedAt": "06/12/2026",
   "improvementCount": 1,
-  "title": "Gastos pagos no mês",
-  "summary": "O gráfico Evolução do Início acompanha as receitas recebidas e as despesas pagas em cada mês.",
+  "title": "Compras de investimentos",
+  "summary": "Registre o ativo e a quantidade na tela de novo lançamento.",
   "highlights": [
     {
-      "title": "Pagamento da fatura",
-      "text": "Cada pagamento integral ou parcial entra no gráfico na data e pelo valor pago."
+      "title": "Carteira por ativo",
+      "text": "Busque ações, fundos imobiliários e criptos ou cadastre um ativo manualmente."
     }
   ],
   "details": [
-    "A linha de despesas segue o mesmo cálculo do card Despesas pagas."
+    "Uma posição anterior pode ser registrada sem movimentar o caixa ou vinculada a um aporte existente."
   ]
 }

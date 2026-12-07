@@ -45,7 +45,7 @@ if (window.matchMedia('(prefers-color-scheme: light)').matches) {
 <link rel="stylesheet" href="css/home-transactions.css?v=2.9.47"/>
 <link rel="stylesheet" href="css/limits-refresh.css?v=2.9.47"/>
 <link rel="stylesheet" href="css/money-payment.css?v=2.9.47"/>
-<link rel="stylesheet" href="css/entry-form.css?v=2.9.47"/>
+<link rel="stylesheet" href="css/entry-form.css?v=2.9.54"/>
 <link rel="stylesheet" href="css/card-records.css?v=2.9.47"/>
 <link rel="stylesheet" href="css/home-dashboard.css?v=2.9.52"/>
 </head>
@@ -433,7 +433,7 @@ if (window.matchMedia('(prefers-color-scheme: light)').matches) {
 <p class="muted settings-help" id="pwa-install-status">Verificando compatibilidade de instalação…</p>
 <div class="settings-inline-note"><strong>Dica:</strong><span>Depois de instalado, o Family Finance pode ser aberto direto pela tela inicial ou pelo menu de aplicativos.</span></div>
 <div class="settings-update-grid">
-<div class="settings-update-version"><span>Versão instalada</span><strong id="install-current-version">2.9.53</strong></div>
+<div class="settings-update-version"><span>Versão instalada</span><strong id="install-current-version">2.9.54</strong></div>
 <div class="settings-update-version"><span>Versão disponível</span><strong id="install-available-version">Verificando…</strong></div>
 </div>
 <div class="settings-update-state"><span class="status-pill" id="install-update-status">Verificando atualizações…</span></div>
@@ -508,9 +508,18 @@ if (window.matchMedia('(prefers-color-scheme: light)').matches) {
 <div class="entry-body"><div class="entry-fields">
 <div class="field entry-field-date"><label for="transaction-date">Data</label><input id="transaction-date" required type="date" lang="pt-BR"/></div>
 <div class="field entry-field-description"><label for="transaction-description">Descrição</label><input id="transaction-description" maxlength="120" placeholder="Ex.: Salário" required type="text"/></div>
-<div class="field entry-field-amount"><label for="transaction-amount">Valor</label><input id="transaction-amount" min="0.01" required step="0.01" type="text" data-money=""/></div>
+<div class="field entry-field-amount"><label for="transaction-amount">Valor total</label><input id="transaction-amount" min="0.01" required step="0.01" type="text" data-money=""/></div>
 <div class="field"><label for="transaction-category">Categoria</label><select id="transaction-category"></select></div>
-<div class="field" id="transaction-nature-wrap"><label for="transaction-nature">Natureza do lançamento</label><select id="transaction-nature"><option value="consumption">Despesa de consumo</option><option value="allocation">Reserva / Investimento</option><option value="transfer">Transferência entre contas próprias</option><option value="resgate">Resgate de reserva ou investimento</option><option value="income">Receita</option></select><p id="transaction-nature-suggestion" class="nature-hint hidden" aria-live="polite"></p></div>
+<div class="field" id="transaction-nature-wrap"><label for="transaction-nature">Natureza</label><select id="transaction-nature"><option value="consumption">Despesa de consumo</option><option value="allocation">Reserva</option><option value="investment">Investimento</option><option value="transfer">Transferência entre contas próprias</option><option value="resgate">Resgate de reserva ou investimento</option><option value="income">Receita</option></select><p id="transaction-nature-suggestion" class="nature-hint hidden" aria-live="polite"></p></div>
+<section id="investment-fields" class="entry-field-wide" hidden aria-labelledby="investment-heading">
+<h4 id="investment-heading">Dados do investimento</h4>
+<div class="field"><label for="investment-search">Ativo</label><div class="investment-search-box"><svg class="ui-icon" aria-hidden="true"><use href="#i-trending-up"></use></svg><input id="investment-search" type="search" maxlength="120" placeholder="Busque pelo nome ou sigla" autocomplete="off"/><span aria-hidden="true">⌄</span></div>
+<input type="hidden" id="investment-selected"/><div id="investment-options" hidden></div></div>
+<div id="investment-manual" hidden><div class="field"><label for="investment-name">Nome do ativo</label><input id="investment-name" maxlength="120"/></div><div class="field"><label for="investment-symbol">Código ou sigla</label><input id="investment-symbol" maxlength="32"/></div><div class="field"><label for="investment-type">Tipo de ativo</label><select id="investment-type"><option value="stock">Ação</option><option value="fii">Fundo imobiliário</option><option value="crypto">Cripto</option><option value="other">Outro</option></select></div></div>
+<div class="field"><label for="investment-quantity">Quantidade comprada</label><div class="investment-quantity"><input id="investment-quantity" type="text" inputmode="decimal" maxlength="39" placeholder="0"/><span id="investment-unit">unidades</span></div></div>
+<div><label class="check-row"><input type="checkbox" id="investment-owned"/> Já tenho esse investimento</label><p class="nature-hint">Sem nova saída da conta.</p></div>
+<div id="investment-origin" class="field" hidden><label for="investment-link">Origem da posição</label><select id="investment-link"></select></div>
+</section>
 <div class="transaction-goal-option entry-field-wide hidden" id="transaction-goal-wrap">
 <label class="check-row"><input type="checkbox" id="transaction-goal-link"/><span>Vincular a uma meta <small class="goal-option-note">(opcional)</small></span></label>
 <div class="field hidden" id="transaction-goal-picker"><label for="transaction-goal-id">Selecione a meta</label><select id="transaction-goal-id"></select><p class="nature-hint">O aporte aumenta a meta e um resgate vinculado a reduz, respeitando a data do lançamento.</p></div>
@@ -774,8 +783,9 @@ if (window.matchMedia('(prefers-color-scheme: light)').matches) {
 <div class="app-update-details hidden" id="app-update-details"></div>
 </div>
 </dialog>
+<dialog class="modal" id="asset-history-dialog"><div class="modal-card"><div class="modal-head"><h3 id="asset-history-title">Histórico do investimento</h3><button class="modal-close" type="button" data-close-dialog="asset-history-dialog" aria-label="Fechar">×</button></div><div id="asset-history-rows"></div></div></dialog>
 <dialog class="modal" id="reserve-dialog"><div class="modal-card reserve-dialog-card"><div class="modal-head"><div><span class="eyebrow">RESERVAS E INVESTIMENTOS</span><h3>Saldo guardado</h3></div><button class="modal-close" type="button" data-close-dialog="reserve-dialog" aria-label="Fechar">×</button></div><div id="reserve-detail-body"></div></div></dialog>
-<script defer src="js/context-help.js?v=2.9.53"></script><script src="js/app.js?v=2.9.53" type="module"></script>
+<script defer src="js/context-help.js?v=2.9.53"></script><script src="js/app.js?v=2.9.54" type="module"></script>
 <dialog class="modal" id="goal-history-dialog"><div class="modal-card"><div class="modal-head"><div><span class="eyebrow">META</span><h3 id="goal-history-title">Histórico</h3></div><button type="button" class="modal-close" data-close-dialog="goal-history-dialog" aria-label="Fechar">×</button></div><div id="goal-history-content"></div></div></dialog>
 <dialog id="total-detail-dialog" aria-labelledby="total-detail-title"><header class="total-detail-head"><div class="total-detail-heading"><span class="total-detail-main-icon" id="total-detail-icon" aria-hidden="true"></span><div><h2 id="total-detail-title" tabindex="-1">Composição do total</h2><p id="total-detail-subtitle"></p></div><button id="total-detail-close" type="button" aria-label="Fechar consulta">×</button></div><strong id="total-detail-value"></strong><p id="total-detail-note" role="status" hidden></p></header><div id="total-detail-rows"></div><footer class="total-detail-footer"><nav id="total-detail-nav" aria-label="Páginas da composição" hidden><button id="total-detail-previous" type="button">‹ Anterior</button><span id="total-detail-page" tabindex="-1" aria-live="polite" aria-atomic="true"></span><button id="total-detail-next" type="button">Próxima ›</button></nav><div class="total-detail-sum"><span>Total da composição</span><strong id="total-detail-sum"></strong></div></footer></dialog>
 </body>

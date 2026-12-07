@@ -69,3 +69,27 @@
  .entry-types{gap:5px}
  .entry-types label{font-size:.85rem;gap:5px}
 }
+
+#investment-fields { display:grid; gap:14px; padding:16px 0; border-block:1px solid var(--line); }
+#investment-fields [hidden], #transaction-form [hidden] { display:none !important; }
+#investment-heading { margin:0; color:var(--blue,#399aea); font-size:.98rem; }
+#investment-fields .nature-hint { margin-inline-start:28px; }
+.investment-search-box,.investment-quantity { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:10px; padding:0 12px; background:var(--surface2); color:var(--muted); }
+.investment-search-box .ui-icon { flex:none; width:18px; color:var(--blue,#399aea); }
+#investment-fields :is(.investment-search-box,.investment-quantity) input { border:0; flex:1; background:transparent; }
+#investment-fields :is(.investment-search-box,.investment-quantity):focus-within { outline:2px solid var(--orange); }
+#investment-fields :is(.investment-search-box,.investment-quantity) input:focus { outline:0; }
+#investment-options { display:grid; max-height:180px; overflow:auto; border:1px solid var(--line); border-radius:10px; }
+#investment-options button { padding:10px; min-height:40px; color:var(--text); background:var(--surface2); text-align:left; border:0; border-bottom:1px solid var(--line); }
+#investment-options button:last-child { color:var(--accent-text,var(--orange)); }
+#investment-manual { display:grid; gap:10px; }
+#asset-history-rows .reserve-composition-row { gap:10px; flex-wrap:wrap; }
+#asset-history-rows button { min-height:38px; }
+#transaction-form:has(#investment-fields:not([hidden])) .modal-actions button { flex:1; }
+@media (min-width:355px) and (max-width:600px) {
+ #transaction-form:has(#investment-fields:not([hidden])) .entry-fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+ #transaction-form:has(#investment-fields:not([hidden])) :is(.entry-field-description,.entry-field-wide) { grid-column:1/-1; }
+ #transaction-form:has(#investment-fields:not([hidden])) .entry-field-amount { grid-column:2;grid-row:1; }
+ #transaction-form:has(#investment-fields:not([hidden])) .entry-field-description { grid-row:2; }
+ #transaction-form:has(#investment-fields:not([hidden])) .entry-field-date {grid-row:1;}
+}

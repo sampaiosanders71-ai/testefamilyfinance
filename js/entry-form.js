@@ -34,7 +34,7 @@ export function initEntryForms({getCards,onNewTransaction,onNewPurchase,onPurcha
   byId('transaction-description').placeholder=direction==='1'?'Ex.: Salário':'Ex.: Compras da semana';
   for(const radio of cash.querySelectorAll('[data-entry-type]')){
    radio.checked=radio.value===direction;
-   radio.disabled=radio.value==='card'&&!!byId('transaction-id').value;
+   radio.disabled=cash.dataset.lockInvestment==='true'?radio.value!=='-1':radio.value==='card'&&!!byId('transaction-id').value;
   }
   for(const radio of purchase.querySelectorAll('[data-entry-type]')){
    radio.checked=radio.value==='card';
