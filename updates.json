@@ -1,16 +1,16 @@
 {
-  "version": "2.9.55",
-  "publishedAt": "07/12/2026",
+  "version": "2.9.56",
+  "publishedAt": "08/12/2026",
   "improvementCount": 1,
-  "title": "Venda de investimentos",
-  "summary": "Registre vendas totais ou parciais em Receita e confira o resultado antes de confirmar.",
+  "title": "Carteira de investimentos",
+  "summary": "Consulte os ativos em carteira e as posições encerradas pelo atalho no Início.",
   "highlights": [
     {
-      "title": "Resultado da venda",
-      "text": "Veja o custo da parte vendida, o lucro ou prejuízo e a posição restante."
+      "title": "Ver carteira",
+      "text": "Consulte quantidade, custo médio, custo da posição e histórico de compras e vendas."
     }
   ],
   "details": [
-    "O valor líquido recebido entra na conta e a venda fica no histórico do ativo."
+    "Em Encerrados, o resultado realizado soma todas as vendas de cada ativo."
   ]
 }

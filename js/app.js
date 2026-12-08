@@ -1,3 +1,4 @@
+import {initPortfolio} from './portfolio.js?v=2.9.56';
 import {initSaleForm,saleOutcome,salePercent} from './investment-sale.js?v=2.9.55';
 import {initInvestmentForm} from './investment-form.js?v=2.9.55';
 import {loadInvestments,mergeInvestmentBook,holdingGroups,formatUnits,units,investmentTransaction,saveInvestment,saveSale,removeInvestment} from './investment-book.js?v=2.9.55';
@@ -18,7 +19,7 @@ import { ensureProfile,foundationHealthCheck } from './database.js?v=2.9.47';
 import { listFamilyData,sendFamilyInvite,respondFamilyInvite,cancelFamilyInvite,updateFamilyPermissions,removeFamilyLink,loadFamilyOverview,subscribeFamilyOverview,getFamilyAccess,familyAccessSignature } from './family.js?v=2.9.47';
 import { getLegacyMigrationStatus,claimLegacyAccount } from './migration.js?v=2.9.47';
 import { updateProfileSettings } from './settings.js?v=2.9.47';
-import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.55';
+import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.56';
 import { localISO,listTransactions,createTransaction,updateTransaction,deleteTransaction,applyBalanceAdjustment,calculateCashStats,filterTransactions } from './finance.js?v=2.9.47';
 import { listCards,createCard,updateCard,deleteCard,createPurchase,updatePurchase,deletePurchase,getPurchase,listPurchases,listInstallments,listInvoiceStatuses,setInvoicePaid,listCardPayments,listCardAdjustments,listCardReconciliations } from './cards.js?v=2.9.47';
 import { listGoals,createGoal,updateGoal,deleteGoal } from './goals.js?v=2.9.47';
@@ -40,7 +41,7 @@ import { saveReserveReconciliation } from './reserve-reconciliation.js?v=2.9.47'
 import { analysisMonthKey,analysisMonthDate,shiftAnalysisMonth,yearMonthKeys,equivalentComparisonSpec,availableAnalysisYears,buildAnalysisPeriod,comparePeriodTotals,compareCategories,compareCards,aggregateBudgetComparison,strongestCategoryChanges,buildMonthlyInsights,buildYearInsights,groupCategoryRowsWithRemainder } from './analytics.js?v=2.9.47';
 import { buildDashboardOverview } from './dashboard-overview.js?v=2.9.47';
 import { buildDashboardCashView, buildDashboardCardView, paidInvoiceMonthsForPurchase } from './dashboard-cash.js?v=2.9.47';
-import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.55';
+import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.56';
 
 initMoneyInputs();
 let authMode='login', authBusy=false, appActionBusy=false, reportDownloadBusy=false, enterAppPromise=null, refreshBusy=false, bootstrapGeneration=0, notificationChannel=null, familyMonitorChannel=null;
@@ -55,6 +56,9 @@ const familyMonitorMonths=new Map();
 let reportReferenceDate=new Date(new Date().getFullYear(),new Date().getMonth(),1,12);
 let state={investments:[],transactions:[],cards:[],purchases:[],installments:[],invoiceStatuses:[],cardPayments:[],cardAdjustments:[],cardReconciliations:[],goals:[],budget:{plan:null,items:[]},planning:[],categories:[],family:null,migration:{claimed:false},notifications:[]};
 let reservePosition=null;
+const portfolioView=initPortfolio(()=>({state,position:reservePosition}),showAssetHistory,action=>{
+  closeDialog('reserve-dialog');void navigateTotalRow(action);
+});
 const totalDetails=initTotalWorkspace({
  getContext:()=>({state,dashboardDate,planningDate,planningItems,family:familyMonitorOwnerId&&familyMonitorData?{owner:familyMonitorOwnerId,date:familyMonitorDate,data:familyMonitorData,model:familyMonitorModel,signature:familyAccessSignature(familyMonitorData.link)}:null}),
  onNavigate:navigateTotalRow,verifyFamily:verifyFamilyPageAccess
@@ -179,7 +183,7 @@ async function enterApp(session){
 
 async function refreshAll({throwOnError=false}={}){if(refreshBusy)return;refreshBusy=true;setLoading(true);try{const [transactions,investments,cards,purchases,installments,invoiceStatuses,cardPayments,cardAdjustments,cardReconciliations,goals,budget,planning,categories,family,migration]=await Promise.all([listTransactions(),loadInvestments(),listCards(),listPurchases(),listInstallments(),listInvoiceStatuses(),listCardPayments(),listCardAdjustments(),listCardReconciliations(),listGoals(),getBudget(budgetDate),listPlanningMonth(dashboardDate),listCategories(),listFamilyData(),getLegacyMigrationStatus()]);state={...mergeInvestmentBook(transactions,investments),cards,purchases,installments:[...installments.map(i=>({...i,legacy_covered_amount:cardReconciliations.filter(r=>r.installment_id===i.id).reduce((sum,r)=>sum+Number(r.amount),0)})),...adjustmentsAsInstallments(cardAdjustments,cards)],invoiceStatuses,cardPayments,cardAdjustments,cardReconciliations,goals,budget,planning,categories,family,migration,notifications:state.notifications||[]};if(planningSameMonth(budgetDate,dashboardDate))dashboardBudget=budget;if(planningMonthKey(planningDate)===planningMonthKey(dashboardDate))planningItems=planning;await syncFinancialNotifications({budget:dashboardBudget,transactions:state.transactions.filter(t=>!['purchase','sale'].includes(t.investment?.mode)),installments:state.installments,cards:state.cards,invoiceStatuses:state.invoiceStatuses,goals:state.goals,categories:state.categories});state.notifications=await listNotifications();renderAll()}catch(error){console.error(error);toast(error?.message||'Falha ao sincronizar dados.','error');if(throwOnError)throw error;}finally{setLoading(false);refreshBusy=false}}
 
-function renderAll(){renderHome();if(document.getElementById('goal-history-dialog')?.open)renderGoalHistory();if(document.getElementById('reserve-dialog')?.open)renderReserveDetails();renderTransactionPeriodOptions();renderTransactions();renderCards();renderGoals();renderBudget();renderPlanningHome();renderPlanning();renderFamily();renderSettings();renderCategoriesManager();renderNotifications();void totalDetails.refresh();if(!document.getElementById('module-analytics')?.classList.contains('hidden'))void renderAnalytics()}
+function renderAll(){renderHome();if(document.getElementById('goal-history-dialog')?.open)renderGoalHistory();portfolioView.refresh();renderTransactionPeriodOptions();renderTransactions();renderCards();renderGoals();renderBudget();renderPlanningHome();renderPlanning();renderFamily();renderSettings();renderCategoriesManager();renderNotifications();void totalDetails.refresh();if(!document.getElementById('module-analytics')?.classList.contains('hidden'))void renderAnalytics()}
 
 let homeChartTab='trend';
 let homeTrendPeriod=3;
@@ -246,42 +250,6 @@ function renderHome(){
 }
 
 
-function renderReserveDetails(){
-  const position=reservePosition||buildReservePosition({goals:state.goals,transactions:state.transactions,today:localISO()});
-  const root=document.getElementById('reserve-detail-body');if(!root)return;
-  const shortDate=position.asOf.split('-').reverse().join('/');
-  const goalsList=position.accountedGoals.length
-    ? position.accountedGoals.map(({goal,progress})=>`<div class="reserve-composition-row"><span>${escapeHTML(goal.name)}</span><strong>${formatBRL(progress.saved)}</strong></div>`).join('')
-    : `<div class="reserve-empty-line">Nenhuma meta com saldo no momento.</div>`;
-  const opening=holdingGroups(state.investments,localISO()).opening;
-  const investLabel=position.independentBalance+opening===0?'Nenhum valor investido fora das metas':'Valor investido fora das metas';
-  const archivedNotice=position.archivedWithFunds.length?`<div class="reserve-inline-note">${position.archivedWithFunds.length} meta(s) arquivada(s) com saldo não entram na composição atual.</div>`:'';
-  const pendingNotice=position.pending.length?`<div class="reserve-inline-note">${position.pending.length} movimentação(ões) ainda não conciliadas não entram neste total.</div>`:'';
-  root.innerHTML=`
-    <div class="reserve-detail-total reserve-highlight-card">
-      <small>Saldo confirmado em ${shortDate}</small>
-      <strong>${formatBRL(position.confirmedBalance+opening)}</strong>
-    </div>
-    <section class="reserve-detail-section reserve-composition-block">
-      <h4>Composição do saldo</h4>
-      <div class="reserve-summary-card">
-        <h5>Metas</h5>
-        ${goalsList}
-        <div class="reserve-composition-row reserve-composition-total"><span>Total em Metas</span><strong>${formatBRL(position.goalBalance)}</strong></div>
-      </div>
-      <div class="reserve-summary-card">
-        <h5>Investidos</h5>
-        <div class="reserve-composition-row"><span>${investLabel}</span><strong>${formatBRL(position.independentBalance+opening)}</strong></div>
-        <div class="reserve-composition-row reserve-composition-total"><span>Total Investidos</span><strong>${formatBRL(position.independentBalance+opening)}</strong></div>
-      </div>
-      <div class="reserve-summary-card reserve-highlight-card reserve-grand-total">
-        <h5>Total da composição</h5>
-        <strong>${formatBRL(position.confirmedBalance+opening)}</strong>
-      </div>
-      ${archivedNotice}${pendingNotice}
-    </section>
-  `;
-}
 async function setReserveTreatment(id,value){
   const row=state.transactions.find(t=>t.id===id);if(!row)return;
   if(value==='included'&&!confirm('Confirme: esse aporte JÁ está dentro do saldo manual de uma meta. Ele não será somado novamente. Continuar?'))return;
@@ -289,7 +257,7 @@ async function setReserveTreatment(id,value){
   await runAppOperation('Conciliando reserva…','Verificando a movimentação no banco de dados.',async()=>{
     await saveReserveReconciliation(id,value==='pending'?null:value);
     await refreshAll();
-    renderReserveDetails();
+    portfolioView.refresh();
     toast('Classificação da reserva atualizada.','success');
   },{animateDashboard:true});
 }

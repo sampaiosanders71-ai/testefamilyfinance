@@ -1,0 +1,53 @@
+#module-home #reserve-kpi-card .portfolio-kpi-caption {display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+#open-portfolio {background:none;border:0;padding:4px 0;color:var(--blue,#54a5ec);font:inherit;font-weight:650;font-size:.76rem;cursor:pointer}
+#reserve-dialog {--portfolio-blue:#65b2f5;width:min(620px,calc(100vw - 24px));max-width:100%;color:var(--text)}
+[data-theme="light"] :is(#reserve-dialog,#open-portfolio) {--portfolio-blue:#1769a0}
+[data-theme="light"] #open-portfolio {color:#1769a0}
+#reserve-dialog [hidden] {display:none!important}
+#reserve-dialog .portfolio-card {display:flex;flex-direction:column;gap:14px;width:100%;max-height:calc(100dvh - 32px);padding:clamp(15px,3vw,26px);overflow:hidden}
+.portfolio-card .modal-head {display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0}
+.portfolio-card .modal-head>div {flex:1;min-width:0}
+.portfolio-card h3,.portfolio-card h4,.portfolio-card h5,.portfolio-card dl,.portfolio-card dd {margin:0}
+.portfolio-card h3 {font-size:clamp(1.05rem,3vw,1.38rem)}
+.portfolio-card small,.portfolio-card dt {color:var(--muted);font-size:.83rem}
+.portfolio-icon {flex:none;width:40px;height:40px;display:grid;place-items:center;color:var(--portfolio-blue);background:color-mix(in srgb,var(--portfolio-blue) 12%,var(--surface));border-radius:10px;font-size:1.65rem}
+.portfolio-icon .ui-icon {width:23px;height:23px}
+.portfolio-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.portfolio-total {display:grid;gap:5px;padding:13px 16px;border:1px solid color-mix(in srgb,var(--portfolio-blue) 52%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--portfolio-blue) 8%,var(--surface))}
+.portfolio-total strong {color:var(--portfolio-blue);font-size:clamp(1.7rem,5vw,2.15rem);line-height:1.2}
+.portfolio-card button:not(.modal-close) {font:inherit;color:var(--text);cursor:pointer}
+.portfolio-switch,#portfolio-filters {display:flex;margin-top:12px}
+.portfolio-switch {border-bottom:1px solid var(--line)}
+.portfolio-switch button,#portfolio-filters button {flex:1;min-height:44px;border:0;background:transparent}
+.portfolio-switch button[aria-pressed=true] {color:var(--portfolio-blue);box-shadow:inset 0 -2px var(--portfolio-blue);font-weight:700}
+#portfolio-filters {background:var(--surface2);border:1px solid var(--line);border-radius:10px}
+#portfolio-filters button[aria-pressed=true] {border-radius:9px;box-shadow:inset 0 0 0 1px var(--portfolio-blue);color:var(--portfolio-blue);background:color-mix(in srgb,var(--portfolio-blue) 8%,var(--surface));font-weight:650}
+.portfolio-section,.portfolio-footer,.portfolio-result>div {display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.portfolio-section {margin:16px 0 8px}
+#portfolio-list {display:grid;gap:12px}
+.portfolio-asset,.portfolio-goal {border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:14px}
+.portfolio-asset header,.portfolio-goal {display:flex;align-items:center;gap:10px}
+.portfolio-asset h5 {font-size:1.05rem;overflow-wrap:anywhere}
+.portfolio-asset dl {display:flex;margin:14px 0;gap:8px;flex-wrap:wrap}
+.portfolio-asset dl>div {flex:1 1 86px;min-width:0}
+.portfolio-asset dl>div+div {border-left:1px solid var(--line);padding-left:8px}
+.portfolio-asset dd {font-weight:700;overflow-wrap:anywhere}
+.portfolio-history {width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;border-top:1px solid var(--line);padding:10px 0 0;text-align:left;min-height:44px}
+.portfolio-history svg,.portfolio-goal svg {width:16px;height:16px;flex:none}
+.portfolio-goal {text-align:left}.portfolio-goal strong {margin-left:auto}
+.portfolio-result {border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.portfolio-result>div {margin-top:4px}
+.portfolio-footer {border-top:1px solid var(--line);padding-top:12px;font-weight:700}
+#portfolio-footer-value {color:var(--portfolio-blue)}
+#reserve-dialog [data-sign=loss] {color:var(--red)}
+#reserve-dialog [data-sign=gain] {color:var(--green)}
+#reserve-dialog [data-sign=even] {color:var(--text)}
+#portfolio-pages {display:flex;justify-content:center;align-items:center;gap:12px;margin-top:10px}
+#portfolio-pages button {min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--surface2);border-radius:8px}
+#portfolio-pages button:disabled {opacity:.4}
+.portfolio-empty,#portfolio-reserves {color:var(--muted);font-size:.86rem}
+#portfolio-reserves {margin-top:12px}
+@media(max-width:760px){
+ #module-home #reserve-kpi-card .portfolio-kpi-caption {display:grid;justify-items:start;gap:0}
+ #open-portfolio {min-height:28px;text-align:left}
+}

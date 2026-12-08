@@ -1,6 +1,6 @@
 // Cache Storage is shared by origin; isolate production and test by SW scope.
 const CACHE_PREFIX='family-finance:'+new URL(self.registration.scope).pathname+':';
-const CACHE_NAME=CACHE_PREFIX+'2.9.55';
+const CACHE_NAME=CACHE_PREFIX+'2.9.56';
 const CORE_ASSETS=[
   "./css/home-dashboard.css?v=2.9.52",
   "./css/card-records.css?v=2.9.47",
@@ -41,7 +41,9 @@ const CORE_ASSETS=[
   "./css/reserve-299.css?v=2.9.47",
   "./css/ui-295.css?v=2.9.47",
   "./js/analytics.js?v=2.9.47",
-  "./js/app.js?v=2.9.55",
+  "./js/app.js?v=2.9.56",
+  "./js/portfolio.js?v=2.9.56",
+  "./css/portfolio.css?v=2.9.56",
   "./js/investment-book.js?v=2.9.55",
   "./js/investment-form.js?v=2.9.55",
   "./js/investment-sale.js?v=2.9.55",
@@ -76,7 +78,7 @@ const CORE_ASSETS=[
   "./js/pagination.js?v=2.9.47",
   "./js/pdf.js?v=2.9.47",
   "./js/planning-v18.js?v=2.9.47",
-  "./js/pwa.js?v=2.9.55",
+  "./js/pwa.js?v=2.9.56",
   "./js/report-export.js?v=2.9.47",
   "./js/reports.js?v=2.9.47",
   "./js/request-operation.js?v=2.9.47",
@@ -86,8 +88,8 @@ const CORE_ASSETS=[
   "./js/supabase.js?v=2.9.47",
   "./js/transaction-nature.js?v=2.9.47",
   "./js/ui.js?v=2.9.47",
-  "./js/update-center.js?v=2.9.55",
-  "./js/version.js?v=2.9.55",
+  "./js/update-center.js?v=2.9.56",
+  "./js/version.js?v=2.9.56",
   "./css/brand.css?v=2.9.47",
   "./assets/brand-wallet.png",
   "./icons/favicon-32-ff.png",
