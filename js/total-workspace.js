@@ -1,4 +1,3 @@
-import {holdingGroups,formatUnits,units} from './investment-book.js?v=2.9.55';
 import {goalAppearance} from './goal-appearance.js?v=2.9.47';
 import {goalIconSVG} from './goal-icons.js?v=2.9.47';
 import {categoryIconSVG,CATEGORY_COLOR_OPTIONS} from './categories.js?v=2.9.47';
@@ -8,7 +7,6 @@ import { composition,compositionRow,periodEntries,monthModel,transactionEntry,pl
 import { calculateCashStats,localISO,monthISO } from './finance.js?v=2.9.47';
 import {cardDate,invoiceStatusLabel} from './card-domain.js?v=2.9.47';
 import { buildDashboardCashView,buildDashboardCardView } from './dashboard-cash.js?v=2.9.47';
-import { buildReservePosition } from './reserve-position.js?v=2.9.47';
 import { buildFinancialMonthLedger,classifyTransaction } from './financial-ledger.js?v=2.9.47';
 import { summarizePlanning } from './planning-v18.js?v=2.9.47';
 import { monthLabel,formatDate } from './ui.js?v=2.9.47';
@@ -68,18 +66,10 @@ export function initTotalWorkspace({getContext,onNavigate,verifyFamily}){
    const future=s.transactions.filter(t=>String(t.occurred_on).startsWith(month.slice(0,7))&&t.occurred_on>today&&/^\d{4}-\d{2}-\d{2}$/.test(t.occurred_on));
    return composition('Saldo previsto',view.projected,[compositionRow('balance','Saldo disponível hoje',cash.balance,'Todos os períodos até hoje'),...future.map(t=>transactionEntry(t)),...view.forecastInvoices.map(i=>payableInvoiceRow(i,-i.balanceDue,'Fatura a pagar · '+i.card.name))],{subtitle:monthLabel(d),signed:true,note:'Saldo atual + lançamentos futuros registrados no mês − saldos pendentes de todas as faturas com vencimento até '+formatDate(view.forecastThrough)+'. Os planos pendentes não são somados.'});
   }
-  if(field==='reserve'){
-   const position=buildReservePosition({goals:s.goals,transactions:s.transactions,today});
-   const rows=position.accountedGoals.map(({goal,progress})=>compositionRow('goal:'+goal.id,goal.name,progress.saved,'Saldo atual da meta',{kind:'goal',id:goal.id}));
-   const holdings=holdingGroups(s.investments,today);
-   rows.push(...holdings.groups.map(g=>compositionRow('asset:'+g.asset_key,g.asset_name+' · '+g.symbol,g.cents/100,formatUnits(g.units)+' '+units[g.asset_type],{kind:'asset',key:g.asset_key})));
-   rows.push(...position.independent.filter(t=>!t.investment).map(t=>transactionEntry(t,t.financial_nature==='allocation'?Number(t.amount):-Number(t.amount))));
-   return composition('Saldo reservado confirmado',position.confirmedBalance+holdings.opening,rows,{subtitle:'Até '+today.split('-').reverse().join('/'),signed:true,warning:[position.pending.length?`${position.pending.length} movimentos pendentes fora do total`:null,position.archivedWithFunds.length?`${position.archivedWithFunds.length} metas arquivadas com saldo fora do total`:null].filter(Boolean).join(' · '),note:'Metas não arquivadas + reservas independentes confirmadas − resgates independentes. '+position.pending.length+' movimentos não conciliados e '+position.archivedWithFunds.length+' metas arquivadas com saldo ficam fora deste total.'});
-  }
+
  }
  function wireHome(){
   for(const [id,field]of [['stat-income','income'],['stat-expense','expense'],['stat-card-expense','cards']])attach('#'+id,'home:'+field,()=>home(field),({income:'Receitas realizadas',expense:'Despesas pagas',result:'Resultado de caixa',projected:'Saldo previsto',cards:'Faturas a pagar'})[field]);
-  attach('#stat-allocation','home:reserve',()=>home('reserve'),'Investido / reservado');
   for(const [id,field,title] of [['home-planning-income','pendingIncome','A receber'],['home-planning-pending','pendingExpense','A pagar']]){
     attach('#'+id,'home:'+field,()=>{const {state:s,dashboardDate:d}=getContext();return plan(s.planning,field,title,d)},title);
   }

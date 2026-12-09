@@ -43,6 +43,13 @@ export function initPortfolio(context,history,navigate){
     const today=localISO(),book=holdingGroups(state.investments,today);
     const goals=tab==='goals',closed=filter==='closed',other=el('portfolio-reserves');
     el('portfolio-total').textContent=formatBRL(position.confirmedBalance+book.opening);
+    const excluded=[];
+    const pending=position.pending.length,archived=position.archivedWithFunds.length;
+    if(pending)excluded.push(pending===1?'1 movimento pendente':pending+' movimentos pendentes');
+    if(archived)excluded.push(archived===1?'1 meta arquivada com saldo':archived+' metas arquivadas com saldo');
+    const notice=el('portfolio-exclusions');
+    notice.hidden=excluded.length===0;
+    notice.textContent=excluded.join(' e ')+' fora do total';
     el('portfolio-date').textContent='Até '+formatDate(today);
     dialog.querySelectorAll('[data-portfolio-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.portfolioTab===tab)));
     dialog.querySelectorAll('[data-portfolio-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.portfolioFilter===filter)));
@@ -68,7 +75,7 @@ export function initPortfolio(context,history,navigate){
     el('portfolio-footer-label').textContent=goals?'Total em metas':closed?'Resultado dos encerrados':'Total em carteira';
     const value=el('portfolio-footer-value');value.textContent=formatBRL(total/100);value.dataset.sign=!goals&&closed?sign(total):'';
   }
-  el('open-portfolio').addEventListener('click',()=>{
+  el('reserve-kpi-card').addEventListener('click',()=>{
     tab='wallet';filter='open';page=1;render();openDialog('reserve-dialog');dialog.querySelector('.portfolio-scroll').scrollTop=0;
   });
   dialog.addEventListener('click',event=>{

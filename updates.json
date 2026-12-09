@@ -1,16 +1,16 @@
 {
-  "version": "2.9.56",
-  "publishedAt": "08/12/2026",
+  "version": "2.9.57",
+  "publishedAt": "09/12/2026",
   "improvementCount": 1,
-  "title": "Carteira de investimentos",
-  "summary": "Consulte os ativos em carteira e as posições encerradas pelo atalho no Início.",
+  "title": "Acesso à carteira pelo saldo",
+  "summary": "Toque em Investido / reservado para consultar metas e investimentos.",
   "highlights": [
     {
-      "title": "Ver carteira",
-      "text": "Consulte quantidade, custo médio, custo da posição e histórico de compras e vendas."
+      "title": "Um único acesso",
+      "text": "O ícone, o nome e o valor abrem a mesma janela de carteira."
     }
   ],
   "details": [
-    "Em Encerrados, o resultado realizado soma todas as vendas de cada ativo."
+    "Consulte os ativos em carteira, os encerrados e o histórico de compras e vendas."
   ]
 }

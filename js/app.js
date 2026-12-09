@@ -1,4 +1,4 @@
-import {initPortfolio} from './portfolio.js?v=2.9.56';
+import {initPortfolio} from './portfolio.js?v=2.9.57';
 import {initSaleForm,saleOutcome,salePercent} from './investment-sale.js?v=2.9.55';
 import {initInvestmentForm} from './investment-form.js?v=2.9.55';
 import {loadInvestments,mergeInvestmentBook,holdingGroups,formatUnits,units,investmentTransaction,saveInvestment,saveSale,removeInvestment} from './investment-book.js?v=2.9.55';
@@ -7,7 +7,7 @@ import {initEntryForms} from './entry-form.js?v=2.9.55';
 import {moneyValue,setMoney,initMoneyInputs} from './money-input.js?v=2.9.47';
 import {GOAL_DEFAULT_ICON,goalAppearance,normalizeGoalIcon,nextGoalColor} from './goal-appearance.js?v=2.9.47';
 import {GOAL_ICON_OPTIONS,goalIconSVG} from './goal-icons.js?v=2.9.47';
-import { initTotalWorkspace } from './total-workspace.js?v=2.9.55';
+import { initTotalWorkspace } from './total-workspace.js?v=2.9.57';
 import { pagedList, recentRecords, clearListPages, revealListRecord } from './list-pagination.js?v=2.9.47';
 import { initCardsWorkspace,cardErrorMessage,showCardError } from './cards-workspace.js?v=2.9.47';
 import { adjustmentsAsInstallments,buildCardInvoices,cardToday,cardMonth } from './card-domain.js?v=2.9.47';
@@ -19,7 +19,7 @@ import { ensureProfile,foundationHealthCheck } from './database.js?v=2.9.47';
 import { listFamilyData,sendFamilyInvite,respondFamilyInvite,cancelFamilyInvite,updateFamilyPermissions,removeFamilyLink,loadFamilyOverview,subscribeFamilyOverview,getFamilyAccess,familyAccessSignature } from './family.js?v=2.9.47';
 import { getLegacyMigrationStatus,claimLegacyAccount } from './migration.js?v=2.9.47';
 import { updateProfileSettings } from './settings.js?v=2.9.47';
-import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.56';
+import { initPWA, activateAppUpdate } from './pwa.js?v=2.9.57';
 import { localISO,listTransactions,createTransaction,updateTransaction,deleteTransaction,applyBalanceAdjustment,calculateCashStats,filterTransactions } from './finance.js?v=2.9.47';
 import { listCards,createCard,updateCard,deleteCard,createPurchase,updatePurchase,deletePurchase,getPurchase,listPurchases,listInstallments,listInvoiceStatuses,setInvoicePaid,listCardPayments,listCardAdjustments,listCardReconciliations } from './cards.js?v=2.9.47';
 import { listGoals,createGoal,updateGoal,deleteGoal } from './goals.js?v=2.9.47';
@@ -41,7 +41,7 @@ import { saveReserveReconciliation } from './reserve-reconciliation.js?v=2.9.47'
 import { analysisMonthKey,analysisMonthDate,shiftAnalysisMonth,yearMonthKeys,equivalentComparisonSpec,availableAnalysisYears,buildAnalysisPeriod,comparePeriodTotals,compareCategories,compareCards,aggregateBudgetComparison,strongestCategoryChanges,buildMonthlyInsights,buildYearInsights,groupCategoryRowsWithRemainder } from './analytics.js?v=2.9.47';
 import { buildDashboardOverview } from './dashboard-overview.js?v=2.9.47';
 import { buildDashboardCashView, buildDashboardCardView, paidInvoiceMonthsForPurchase } from './dashboard-cash.js?v=2.9.47';
-import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.56';
+import { initUpdateCenter, promptAppUpdateIfNeeded } from './update-center.js?v=2.9.57';
 
 initMoneyInputs();
 let authMode='login', authBusy=false, appActionBusy=false, reportDownloadBusy=false, enterAppPromise=null, refreshBusy=false, bootstrapGeneration=0, notificationChannel=null, familyMonitorChannel=null;
